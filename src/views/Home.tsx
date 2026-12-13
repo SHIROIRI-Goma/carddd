@@ -21,10 +21,11 @@ export default function Home({ cards, query }: { cards: Card[]; query: string })
   return (
     <>
       {pinned.length > 0 && (
-        <div className={`tiles pinned${rest.length ? ' has-rest' : ''}`}>
+        <div className="tiles">
           {pinned.map((c) => <Tile key={c.title} card={c} />)}
         </div>
       )}
+      {pinned.length > 0 && rest.length > 0 && <div className="fold-rule" aria-hidden="true" />}
       {rest.length > 0 && (
         <div className="tiles">
           {rest.map((c) => <Tile key={c.title} card={c} />)}
