@@ -74,9 +74,9 @@
   --muted: #6b6b66;
   --border: #dcdcd5;
   --border-strong: #b9b9b0;
-  --accent: #3b5b8c;
+  --accent: #0f56c9;
   --danger: #a03a3a;
-  --selection: rgb(59 91 140 / .22);
+  --selection: rgb(15 86 201 / .2);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -86,9 +86,9 @@
   --muted: #8ca498;
   --border: #22392f;
   --border-strong: #3a5648;
-  --accent: #8fd0b4;
+  --accent: #f2a65a;              /* リンク: 緑の補色のオレンジ */
   --danger: #e8938a;
-  --selection: rgb(143 208 180 / .28);
+  --selection: rgb(242 166 90 / .28);
 }
 
 /* 狭い画面: タイトルだけスケールを1段下げる（連続値にせず、スケール上の段で切り替える） */

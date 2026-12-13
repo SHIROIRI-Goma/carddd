@@ -47,14 +47,12 @@ a { color: inherit; text-decoration: none; }
   margin: 0 0 var(--sp-1); font-family: var(--font); font-weight: var(--fw-regular);
   font-size: var(--fs-body); line-height: var(--lh-ui);
 }
-/* ピン留め: 右上の角を折ったドッグイヤー。切り取る側は背景色、折り返す側は単色（影なし） */
+/* ピン留め: 右上の角を折ったドッグイヤー（SVG）。切り取る側は背景色、折り返す側は単色（影なし）。折り返した先端はタイルと同じ角丸 */
 .tile.is-pinned { --fold: var(--border-strong); }
 .tile.is-pinned:hover { --fold: var(--muted); }
-.tile.is-pinned::after {
-  content: ''; position: absolute; inset-block-start: -1px; inset-inline-end: -1px;
-  inline-size: var(--sp-2); block-size: var(--sp-2); pointer-events: none;
-  background: linear-gradient(to bottom left, var(--bg) 50%, var(--fold) 50%);
-}
+.dogear { position: absolute; inset-block-start: -1px; inset-inline-end: -1px; inline-size: var(--sp-2); block-size: var(--sp-2); pointer-events: none; }
+.dogear .cut { fill: var(--bg); }
+.dogear .flap { fill: var(--fold); }
 /* ピン留めと残りの区切り: 中央に並べた三つの点 */
 .pin-break {
   inline-size: calc(3 * var(--sp-2)); block-size: var(--sp-2); margin-inline: auto; margin-block: 0 var(--sp-2);
