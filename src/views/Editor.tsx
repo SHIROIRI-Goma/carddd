@@ -1,12 +1,30 @@
-import { useEffect, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { validateTitle } from '../lib/cards'
+import { codeFence, linePrefix, rule, wrap, type Change } from '../lib/format'
 import {
   deleteFile, getFile, isConfigured, loadSettings, parseFile, putFile, serializeFile,
 } from '../lib/github'
+import { renderMarkdown } from '../lib/markdown'
 import { go } from '../lib/router'
 import type { Store } from '../App'
 
 type Props = { mode: 'new' | 'edit'; initialTitle: string; store: Store }
+type Run = (value: string, s: number, e: number) => Change
+
+// 書式パレット。ラベルは記号か英語（DESIGN.md §9）
+const TOOLS: { id: string; label: string; title: string; run: Run; strong?: boolean }[] = [
+  { id: 'link', label: '[[ ]]', title: 'Link  [[ ]]  (Ctrl/⌘+K)', run: (v, s, e) => wrap(v, s, e, '[[', ']]') },
+  { id: 'bold', label: 'B', title: 'Bold  (Ctrl/⌘+B)', run: (v, s, e) => wrap(v, s, e, '**', '**'), strong: true },
+  { id: 'em', label: 'I', title: 'Emphasis  (Ctrl/⌘+I)', run: (v, s, e) => wrap(v, s, e, '*', '*') },
+  { id: 'code', label: '<>', title: 'Inline code', run: (v, s, e) => wrap(v, s, e, '`', '`') },
+  { id: 'h2', label: 'H2', title: 'Heading 2', run: (v, s, e) => linePrefix(v, s, e, '## ', true) },
+  { id: 'h3', label: 'H3', title: 'Heading 3', run: (v, s, e) => linePrefix(v, s, e, '### ', true) },
+  { id: 'ul', label: '•', title: 'List', run: (v, s, e) => linePrefix(v, s, e, '- ') },
+  { id: 'quote', label: '>', title: 'Quote', run: (v, s, e) => linePrefix(v, s, e, '> ') },
+  { id: 'fence', label: '```', title: 'Code block', run: codeFence },
+  { id: 'hr', label: '—', title: 'Divider', run: rule },
+]
+const SHORTCUTS: Record<string, string> = { k: 'link', b: 'bold', i: 'em' }
 
 export default function Editor({ mode, initialTitle, store }: Props) {
   const settings = loadSettings()
@@ -14,10 +32,10 @@ export default function Editor({ mode, initialTitle, store }: Props) {
   const [body, setBody] = useState('')
   const [loading, setLoading] = useState(mode === 'edit')
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const remote = useRef<{ sha?: string; created?: string }>({})
   const dirty = useRef(false)
+  const area = useRef<HTMLTextAreaElement>(null)
 
   // 既存カードは GitHub から最新を取得（ビルド待ちの古い内容で上書きしないため）
   useEffect(() => {
@@ -48,6 +66,14 @@ export default function Editor({ mode, initialTitle, store }: Props) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [])
 
+  const known = useMemo(() => {
+    const t = new Set(store.cards.map((c) => c.title))
+    if (title.trim()) t.add(title.trim().normalize('NFC'))
+    return t
+  }, [store.cards, title])
+  const deferred = useDeferredValue(body)
+  const html = useMemo(() => renderMarkdown(deferred, known), [deferred, known])
+
   if (!isConfigured(settings)) {
     return (
       <div className="card-page">
@@ -58,9 +84,23 @@ export default function Editor({ mode, initialTitle, store }: Props) {
     )
   }
 
+  // 書式の適用。execCommand を使うので、Ctrl/⌘+Z で元に戻せる
+  const apply = (run: Run) => {
+    const ta = area.current
+    if (!ta || loading) return
+    const ch = run(ta.value, ta.selectionStart, ta.selectionEnd)
+    ta.focus()
+    ta.setSelectionRange(ch.from, ch.to)
+    const ok = ch.text === '' ? document.execCommand('delete') : document.execCommand('insertText', false, ch.text)
+    if (!ok) {
+      ta.setRangeText(ch.text, ch.from, ch.to, 'end')
+      ta.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    ta.setSelectionRange(ch.sel[0], ch.sel[1])
+  }
+
   const save = async () => {
     setErr('')
-    setMsg('')
     const t = title.trim().normalize('NFC')
     const problem = mode === 'new' ? validateTitle(t) : null
     if (problem) return setErr(problem)
@@ -105,54 +145,82 @@ export default function Editor({ mode, initialTitle, store }: Props) {
     }
   }
 
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!(e.metaKey || e.ctrlKey) || e.altKey) return
+    const key = e.key.toLowerCase()
+    if (key === 's') {
+      e.preventDefault()
+      if (!busy) void save()
+    } else if (SHORTCUTS[key]) {
+      e.preventDefault()
+      apply(TOOLS.find((t) => t.id === SHORTCUTS[key])!.run)
+    }
+  }
+
   return (
-    <div className="card-page editor">
-      {mode === 'new' ? (
-        <input
-          className="title-input"
-          placeholder="Title"
-          value={title}
-          onChange={(e) => { setTitle(e.target.value); dirty.current = true }}
-          autoFocus={!initialTitle}
-        />
-      ) : (
-        <h1>{title}</h1>
-      )}
-      <textarea
-        className="body-input"
-        placeholder="Write…   [[Card]] links to another card"
-        value={loading ? '…' : body}
-        disabled={loading}
-        onChange={(e) => { setBody(e.target.value); dirty.current = true }}
-        onKeyDown={(e) => {
-          if ((e.metaKey || e.ctrlKey) && e.key === 's') {
-            e.preventDefault()
-            if (!busy) void save()
-          }
-        }}
-        autoFocus={!!initialTitle}
-      />
-      {err && <p className="notice error">{err}</p>}
-      {msg && <p className="notice">{msg}</p>}
-      <div className="actions">
-        <button className="button primary" onClick={save} disabled={busy || loading}>
-          {busy ? 'Saving…' : 'Save'}
-        </button>
-        <a
-          className="button"
-          href={mode === 'edit' ? `#/c/${encodeURIComponent(title)}` : '#/'}
-          onClick={(e) => {
-            if (dirty.current && !window.confirm('Discard unsaved changes?')) e.preventDefault()
-            else dirty.current = false
-          }}
-        >
-          Cancel
-        </a>
-        {mode === 'edit' && (
-          <button className="button danger" onClick={del} disabled={busy || loading}>Delete</button>
+    <div className="editor">
+      <div className="pane">
+        {mode === 'new' && (
+          <input
+            className="title-input"
+            placeholder="Title"
+            aria-label="Title"
+            value={title}
+            onChange={(e) => { setTitle(e.target.value); dirty.current = true }}
+            autoFocus={!initialTitle}
+          />
         )}
+        <div className="toolbar" role="toolbar" aria-label="Formatting">
+          {TOOLS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`tool${t.strong ? ' strong' : ''}`}
+              title={t.title}
+              aria-label={t.title}
+              onMouseDown={(e) => e.preventDefault()} /* 選択範囲を保つ */
+              onClick={() => apply(t.run)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <textarea
+          ref={area}
+          className="body-input"
+          placeholder="Write…"
+          aria-label="Body"
+          value={loading ? '' : body}
+          disabled={loading}
+          onChange={(e) => { setBody(e.target.value); dirty.current = true }}
+          onKeyDown={onKeyDown}
+          autoFocus={!!initialTitle}
+        />
+        {err && <p className="notice error">{err}</p>}
+        <div className="actions">
+          <button className="button primary" onClick={save} disabled={busy || loading} title="Ctrl/⌘+S">
+            {busy ? 'Saving…' : 'Save'}
+          </button>
+          <a
+            className="button"
+            href={mode === 'edit' ? `#/c/${encodeURIComponent(title)}` : '#/'}
+            onClick={(e) => {
+              if (dirty.current && !window.confirm('Discard unsaved changes?')) e.preventDefault()
+              else dirty.current = false
+            }}
+          >
+            Cancel
+          </a>
+          {mode === 'edit' && (
+            <button className="button danger" onClick={del} disabled={busy || loading}>Delete</button>
+          )}
+        </div>
+        <p className="hint">Saved as a Git commit. It may take up to a minute to appear on the site.</p>
       </div>
-      <p className="hint">Saved as a Git commit. It may take up to a minute to appear on the site. Ctrl/⌘+S saves.</p>
+      <div className="pane preview" aria-label="Preview">
+        <h1>{title.trim() || '…'}</h1>
+        <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+      </div>
     </div>
   )
 }

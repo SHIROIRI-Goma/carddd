@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SITE_TITLE } from './config'
 import { buildGraph, type Card } from './lib/cards'
-import { useRoute } from './lib/router'
+import { go, useRoute } from './lib/router'
 import Home from './views/Home'
 import CardView from './views/CardView'
 import Editor from './views/Editor'
 import SettingsView from './views/SettingsView'
 import ThemeToggle from './views/ThemeToggle'
-import { Back, Dots, Plus } from './views/Icons'
+import { Back, Dots, Plus, Search } from './views/Icons'
 
 export type Store = {
   cards: Card[]
@@ -19,6 +19,9 @@ export default function App() {
   const route = useRoute()
   const [cards, setCards] = useState<Card[] | null>(null)
   const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}cards.json`, { cache: 'no-cache' })
@@ -41,6 +44,15 @@ export default function App() {
     setCards((prev) => (prev ?? []).filter((c) => c.title !== title))
   }, [])
 
+  useEffect(() => {
+    if (searchOpen) searchRef.current?.focus()
+  }, [searchOpen])
+
+  const closeSearch = () => {
+    setQuery('')
+    setSearchOpen(false)
+  }
+
   const graph = useMemo(() => buildGraph(cards ?? []), [cards])
 
   useEffect(() => {
@@ -57,6 +69,31 @@ export default function App() {
           <span />
         )}
         <nav>
+          {searchOpen && (
+            <input
+              ref={searchRef}
+              className="bar-search"
+              type="search"
+              placeholder="Search"
+              aria-label="Search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                if (route.name !== 'home') go('#/')
+              }}
+              onKeyDown={(e) => e.key === 'Escape' && closeSearch()}
+              onBlur={() => !query && setSearchOpen(false)}
+            />
+          )}
+          <button
+            className="ghost"
+            aria-label="Search"
+            title="Search"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+          >
+            <Search />
+          </button>
           <a className="ghost" href="#/new/" aria-label="New card" title="New"><Plus /></a>
           <ThemeToggle />
           <a className="ghost" href="#/settings" aria-label="Settings" title="Settings"><Dots /></a>
@@ -67,7 +104,7 @@ export default function App() {
         {!cards && !error && <p className="notice">…</p>}
         {cards && (
           <>
-            {route.name === 'home' && <Home cards={cards} />}
+            {route.name === 'home' && <Home cards={cards} query={query} />}
             {route.name === 'card' && <CardView title={route.title} cards={cards} graph={graph} />}
             {(route.name === 'new' || route.name === 'edit') && (
               <Editor

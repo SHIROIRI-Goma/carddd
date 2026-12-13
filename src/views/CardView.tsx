@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { fmtDate, type Card, type Graph } from '../lib/cards'
-import { newHref, renderMarkdown } from '../lib/markdown'
-import Tile from './Tile'
+import { cardHref, newHref, renderMarkdown } from '../lib/markdown'
 
 export default function CardView({ title, cards, graph }: { title: string; cards: Card[]; graph: Graph }) {
   const byTitle = useMemo(() => new Map(cards.map((c) => [c.title, c])), [cards])
@@ -23,7 +22,6 @@ export default function CardView({ title, cards, graph }: { title: string; cards
     )
   }
 
-  const out = (graph.outgoing.get(title) ?? []).map((t) => byTitle.get(t)!).filter(Boolean)
   const back = (graph.backlinks.get(title) ?? []).map((t) => byTitle.get(t)!).filter(Boolean)
 
   return (
@@ -35,16 +33,14 @@ export default function CardView({ title, cards, graph }: { title: string; cards
         <a className="ghost-text" href={`#/edit/${encodeURIComponent(card.title)}`}>Edit</a>
       </div>
       <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
-      {out.length > 0 && (
-        <section>
-          <h2 className="label">Links</h2>
-          <div className="tiles">{out.map((c) => <Tile key={c.title} card={c} />)}</div>
-        </section>
-      )}
       {back.length > 0 && (
-        <section>
+        <section className="backlinks">
           <h2 className="label">Backlinks</h2>
-          <div className="tiles">{back.map((c) => <Tile key={c.title} card={c} />)}</div>
+          <ul>
+            {back.map((c) => (
+              <li key={c.title}><a href={cardHref(c.title)}>{c.title}</a></li>
+            ))}
+          </ul>
         </section>
       )}
     </article>
