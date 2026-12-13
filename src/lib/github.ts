@@ -57,12 +57,12 @@ async function fail(res: Response): Promise<never> {
   try {
     detail = (await res.json()).message ?? ''
   } catch { /* noop */ }
-  if (res.status === 401) throw new Error('認証に失敗しました。トークンを確認してください。')
+  if (res.status === 401) throw new Error('Authentication failed. Check your token.')
   if (res.status === 403 || res.status === 404)
-    throw new Error(`権限またはリポジトリ名を確認してください（${res.status} ${detail}）`)
+    throw new Error(`Check permissions and repository name (${res.status} ${detail})`)
   if (res.status === 409 || res.status === 422)
-    throw new Error(`保存が競合しました。ページを開き直してやり直してください（${res.status} ${detail}）`)
-  throw new Error(`GitHub API エラー ${res.status} ${detail}`)
+    throw new Error(`Conflict while saving. Reload and try again (${res.status} ${detail})`)
+  throw new Error(`GitHub API error ${res.status} ${detail}`)
 }
 
 export async function testAccess(s: Settings): Promise<string> {
@@ -71,8 +71,8 @@ export async function testAccess(s: Settings): Promise<string> {
   const j = await res.json()
   const canPush = j.permissions?.push
   return canPush === false
-    ? `${j.full_name} に接続できましたが、書き込み権限がありません`
-    : `${j.full_name} に接続できました`
+    ? `Connected to ${j.full_name}, but no write access`
+    : `Connected to ${j.full_name}`
 }
 
 export type RemoteFile = { sha: string; text: string }

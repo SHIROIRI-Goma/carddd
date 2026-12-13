@@ -51,9 +51,9 @@ export default function Editor({ mode, initialTitle, store }: Props) {
   if (!isConfigured(settings)) {
     return (
       <div className="card-page">
-        <h1>{mode === 'new' ? '新規カード' : '編集'}</h1>
-        <p className="notice">保存先の GitHub リポジトリとトークンが未設定です。</p>
-        <p><a className="button" href="#/settings">設定を開く</a></p>
+        <h1>{mode === 'new' ? 'New' : 'Edit'}</h1>
+        <p className="notice">GitHub repository and token are not set.</p>
+        <p><a className="button" href="#/settings">Open settings</a></p>
       </div>
     )
   }
@@ -65,7 +65,7 @@ export default function Editor({ mode, initialTitle, store }: Props) {
     const problem = mode === 'new' ? validateTitle(t) : null
     if (problem) return setErr(problem)
     if (mode === 'new' && store.cards.some((c) => c.title === t)) {
-      return setErr('同じタイトルのカードがすでにあります。')
+      return setErr('A card with this title already exists.')
     }
     setBusy(true)
     try {
@@ -73,7 +73,7 @@ export default function Editor({ mode, initialTitle, store }: Props) {
       if (mode === 'new') {
         // ビルド前の同名ファイルを上書きしないよう、実体を確認
         const exists = await getFile(settings, t)
-        if (exists) throw new Error('同じタイトルのカードがすでにあります。')
+        if (exists) throw new Error('A card with this title already exists.')
       }
       const now = new Date().toISOString()
       created = created ?? store.cards.find((c) => c.title === t)?.created ?? now
@@ -90,7 +90,7 @@ export default function Editor({ mode, initialTitle, store }: Props) {
 
   const del = async () => {
     if (!remote.current.sha) return
-    if (!window.confirm(`「${title}」を削除しますか？（Git の履歴には残ります）`)) return
+    if (!window.confirm(`Delete "${title}"? It stays in Git history.`)) return
     setBusy(true)
     setErr('')
     try {
@@ -110,7 +110,7 @@ export default function Editor({ mode, initialTitle, store }: Props) {
       {mode === 'new' ? (
         <input
           className="title-input"
-          placeholder="タイトル"
+          placeholder="Title"
           value={title}
           onChange={(e) => { setTitle(e.target.value); dirty.current = true }}
           autoFocus={!initialTitle}
@@ -120,8 +120,8 @@ export default function Editor({ mode, initialTitle, store }: Props) {
       )}
       <textarea
         className="body-input"
-        placeholder="書く…　[[カード名]] で他のカードにつなげる"
-        value={loading ? '読み込み中…' : body}
+        placeholder="Write…   [[Card]] links to another card"
+        value={loading ? '…' : body}
         disabled={loading}
         onChange={(e) => { setBody(e.target.value); dirty.current = true }}
         onKeyDown={(e) => {
@@ -136,23 +136,23 @@ export default function Editor({ mode, initialTitle, store }: Props) {
       {msg && <p className="notice">{msg}</p>}
       <div className="actions">
         <button className="button primary" onClick={save} disabled={busy || loading}>
-          {busy ? '保存中…' : '保存（Ctrl/⌘+S）'}
+          {busy ? 'Saving…' : 'Save'}
         </button>
         <a
           className="button"
           href={mode === 'edit' ? `#/c/${encodeURIComponent(title)}` : '#/'}
           onClick={(e) => {
-            if (dirty.current && !window.confirm('保存していない変更があります。破棄しますか？')) e.preventDefault()
+            if (dirty.current && !window.confirm('Discard unsaved changes?')) e.preventDefault()
             else dirty.current = false
           }}
         >
-          キャンセル
+          Cancel
         </a>
         {mode === 'edit' && (
-          <button className="button danger" onClick={del} disabled={busy || loading}>削除</button>
+          <button className="button danger" onClick={del} disabled={busy || loading}>Delete</button>
         )}
       </div>
-      <p className="hint">保存すると GitHub にコミットされ、サイトへの反映は数十秒〜1分ほどかかります。</p>
+      <p className="hint">Saved as a Git commit. It may take up to a minute to appear on the site. Ctrl/⌘+S saves.</p>
     </div>
   )
 }

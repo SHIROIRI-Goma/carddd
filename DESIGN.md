@@ -83,7 +83,18 @@
 - 和文本文のカーニングを切っているため、日本語の段落に混ざる英単語は Inter 由来のカーニングが効かない。見出しは `normal`。
 - ここで使う新しい CSS の機能（`text-autospace`、`text-spacing-trim`、`auto-phrase`、`text-box`、`hanging-punctuation`）は対応ブラウザに差がある。非対応でも崩れない書き方にしてあり、検証は Chromium で行った。`text-box-edge: ideographic-ink` は、検証に使った Chromium 158 では未対応だった。
 
-## 9. 検証の手順
+## 9. UI 方針（持ち主の指示による決定事項）
+
+文字に集中できること、ソリッドでモダンでシンプルなことが目的。以下も、持ち主が明示的に変えない限り守る。
+
+1. **画面内にサイト名・サブタイトルは置かない。** ブラウザのタブ名（`src/config.ts`）にだけ使う。
+2. **操作ボタン（New / Theme / Settings / Back / Edit）は極力目立たせない。** 通常は不透明度 .22 の薄い線画、ホバーとキーボードフォーカスで現れる。タッチ端末（hover なし）は .5。アイコンは 1.5px 線の SVG（`views/Icons.tsx`）。
+3. **UI の文言は英語か記号だけ。** 例: Search / New / Edit / Save / Cancel / Delete / Links / Backlinks / Settings。カードの本文とタイトルは自由（日本語可）。新しい UI 文言も英語にする。
+4. **テーマはライト／ダークの2つ、ワンボタン（`ThemeToggle`）で切り替える。** `<html data-theme>` で制御し、`localStorage` に保存。保存値が無ければ OS の設定に従う。描画前に `index.html` のインラインスクリプトで決めてちらつきを防ぐ。
+5. **色は `tokens.css` のトークンだけを使う。** どちらのテーマも純白・純黒を使わず、彩度を抑える。本文のコントラストは約 12:1。ライト: 背景 `#f3f3ef` / 文字 `#262624`。ダーク: 背景 `#17181a` / 文字 `#d9d9d4`。
+6. **形はソリッド。** 角丸は 2px（`--radius`）、影なし、枠は 1px の細線、ホバーは枠色の変化のみ（動きや拡大は使わない）。主要ボタンは `--ink` の塗り（モノクロ）。アクセント色はリンクとフォーカスのみ。
+
+## 10. 検証の手順
 
 1. `npm run build` が通ること。
 2. `document.fonts` で `Gen Interface JP`（400 / 700）と `Gen Interface JP Display`（700）が読み込まれていること。

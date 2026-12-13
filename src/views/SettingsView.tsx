@@ -11,10 +11,10 @@ export default function SettingsView() {
   const save = () => {
     saveSettings(s)
     setBad(false)
-    setResult('保存しました（このブラウザの localStorage に保存されます）')
+    setResult('Saved in this browser.')
   }
   const test = async () => {
-    setResult('確認中…')
+    setResult('…')
     setBad(false)
     try {
       setResult(await testAccess(s))
@@ -26,18 +26,17 @@ export default function SettingsView() {
 
   return (
     <div className="card-page">
-      <h1>設定</h1>
+      <h1>Settings</h1>
       <p className="hint">
-        編集に使う GitHub リポジトリと Fine-grained personal access token（対象リポジトリの Contents: Read and write のみ）を入力します。
-        トークンはこのブラウザにだけ保存され、他へは送信されません。
+        Use a fine-grained token limited to this repository (Contents: Read and write). It stays in this browser only.
       </p>
-      <label>オーナー<input value={s.owner} onChange={set('owner')} placeholder="your-name" /></label>
-      <label>リポジトリ<input value={s.repo} onChange={set('repo')} placeholder="cardnotes" /></label>
-      <label>ブランチ<input value={s.branch} onChange={set('branch')} placeholder="main" /></label>
-      <label>トークン<input type="password" value={s.token} onChange={set('token')} placeholder="github_pat_…" autoComplete="off" /></label>
+      <label>Owner<input value={s.owner} onChange={set('owner')} placeholder="your-name" /></label>
+      <label>Repository<input value={s.repo} onChange={set('repo')} placeholder="cardnotes" /></label>
+      <label>Branch<input value={s.branch} onChange={set('branch')} placeholder="main" /></label>
+      <label>Token<input type="password" value={s.token} onChange={set('token')} placeholder="github_pat_…" autoComplete="off" /></label>
       <div className="actions">
-        <button className="button primary" onClick={save}>保存</button>
-        <button className="button" onClick={test}>接続テスト</button>
+        <button className="button primary" onClick={save}>Save</button>
+        <button className="button" onClick={test}>Test</button>
       </div>
       {result && <p className={`notice${bad ? ' error' : ''}`}>{result}</p>}
     </div>

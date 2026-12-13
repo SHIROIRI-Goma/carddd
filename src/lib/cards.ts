@@ -58,10 +58,10 @@ export function preview(body: string, max = 140): string {
 /** タイトルとして使えるか。問題があればメッセージを返す */
 export function validateTitle(title: string): string | null {
   const t = title.trim()
-  if (!t) return 'タイトルを入力してください'
-  if (/[\\/:*?"<>|\[\]#]/.test(t)) return 'タイトルに使えない文字があります（ \\ / : * ? " < > | [ ] # ）'
-  if (t.startsWith('.')) return 'タイトルの先頭に . は使えません'
-  if (t.length > 100) return 'タイトルが長すぎます（100文字まで）'
+  if (!t) return 'Enter a title'
+  if (/[\\/:*?"<>|\[\]#]/.test(t)) return 'Title contains a forbidden character: \\ / : * ? " < > | [ ] #'
+  if (t.startsWith('.')) return 'Title cannot start with a dot'
+  if (t.length > 100) return 'Title is too long (max 100 characters)'
   return null
 }
 

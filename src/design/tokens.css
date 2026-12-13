@@ -52,6 +52,39 @@
   --measure: 40rem;
   --tile-w: 16rem;            /* 256px = 128px × 2 */
   --app-w: 67rem;             /* タイル4列 + 余白 3 つ = 1072px */
+
+  /* ---- 形 ---- */
+  --radius: 2px;              /* ソリッド: ほぼ角。影は使わない */
+}
+
+/*
+ * ---- 色: ライト / ダーク（<html data-theme> で切り替え）----
+ * どちらも純白・純黒を避け、本文のコントラストは約 12:1（AAA）に収める。まぶしさを抑えるため彩度は低く保つ。
+ */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f3ef;
+  --surface: #f9f9f6;
+  --ink: #262624;
+  --muted: #6b6b66;
+  --border: #dcdcd5;
+  --border-strong: #b9b9b0;
+  --accent: #3b5b8c;
+  --danger: #a03a3a;
+  --selection: rgb(59 91 140 / .22);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17181a;
+  --surface: #1d1e21;
+  --ink: #d9d9d4;
+  --muted: #8f9096;
+  --border: #2d2f33;
+  --border-strong: #464850;
+  --accent: #8fb0dc;
+  --danger: #e07a7a;
+  --selection: rgb(143 176 220 / .28);
 }
 
 /* 狭い画面: タイトルだけスケールを1段下げる（連続値にせず、スケール上の段で切り替える） */

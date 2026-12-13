@@ -1,2 +1,2 @@
+// ブラウザのタブ名にだけ使う。画面内にはサイト名を出さない（DESIGN.md §10）。
 export const SITE_TITLE = 'cardnotes'
-export const SITE_DESCRIPTION = '日記と書き散らし'

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { SITE_DESCRIPTION, SITE_TITLE } from './config'
+import { SITE_TITLE } from './config'
 import { buildGraph, type Card } from './lib/cards'
 import { useRoute } from './lib/router'
 import Home from './views/Home'
 import CardView from './views/CardView'
 import Editor from './views/Editor'
 import SettingsView from './views/SettingsView'
+import ThemeToggle from './views/ThemeToggle'
+import { Back, Dots, Plus } from './views/Icons'
 
 export type Store = {
   cards: Card[]
@@ -21,7 +23,7 @@ export default function App() {
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}cards.json`, { cache: 'no-cache' })
       .then((r) => {
-        if (!r.ok) throw new Error(`cards.json の取得に失敗しました (${r.status})`)
+        if (!r.ok) throw new Error(`Failed to load cards.json (${r.status})`)
         return r.json() as Promise<Card[]>
       })
       .then(setCards)
@@ -48,19 +50,21 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="site-header">
-        <a className="site-title" href="#/">
-          {SITE_TITLE}
-          <span className="site-desc">{SITE_DESCRIPTION}</span>
-        </a>
+      <header className="bar">
+        {route.name !== 'home' ? (
+          <a className="ghost" href="#/" aria-label="Back to all cards" title="All cards"><Back /></a>
+        ) : (
+          <span />
+        )}
         <nav>
-          <a href="#/new/">新規</a>
-          <a href="#/settings">設定</a>
+          <a className="ghost" href="#/new/" aria-label="New card" title="New"><Plus /></a>
+          <ThemeToggle />
+          <a className="ghost" href="#/settings" aria-label="Settings" title="Settings"><Dots /></a>
         </nav>
       </header>
       <main>
         {error && <p className="notice error">{error}</p>}
-        {!cards && !error && <p className="notice">読み込み中…</p>}
+        {!cards && !error && <p className="notice">…</p>}
         {cards && (
           <>
             {route.name === 'home' && <Home cards={cards} />}

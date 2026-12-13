@@ -15,9 +15,9 @@ export default function CardView({ title, cards, graph }: { title: string; cards
     return (
       <article className="card-page">
         <h1>{title}</h1>
-        <p className="notice">このカードはまだありません。</p>
+        <p className="notice">Not found.</p>
         <p>
-          <a className="button" href={newHref(title)}>このタイトルで作る</a>
+          <a className="button" href={newHref(title)}>Create</a>
         </p>
       </article>
     )
@@ -31,19 +31,19 @@ export default function CardView({ title, cards, graph }: { title: string; cards
       <h1>{card.title}</h1>
       <div className="meta">
         <time>{fmtDate(card.updated)}</time>
-        {card.created.slice(0, 10) !== card.updated.slice(0, 10) && <span>（作成 {fmtDate(card.created)}）</span>}
-        <a href={`#/edit/${encodeURIComponent(card.title)}`}>編集</a>
+        {card.created.slice(0, 10) !== card.updated.slice(0, 10) && <span>· {fmtDate(card.created)}</span>}
+        <a className="ghost-text" href={`#/edit/${encodeURIComponent(card.title)}`}>Edit</a>
       </div>
       <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
       {out.length > 0 && (
         <section>
-          <h2 className="label">リンク先</h2>
+          <h2 className="label">Links</h2>
           <div className="tiles">{out.map((c) => <Tile key={c.title} card={c} />)}</div>
         </section>
       )}
       {back.length > 0 && (
         <section>
-          <h2 className="label">バックリンク</h2>
+          <h2 className="label">Backlinks</h2>
           <div className="tiles">{back.map((c) => <Tile key={c.title} card={c} />)}</div>
         </section>
       )}

@@ -67,7 +67,7 @@ time {
 
 /* 見出しのハーフレディングを取り除き、余白を数値どおりに見せる */
 @supports (text-box: trim-both ideographic-ink) {
-  h1, h2, h3, .site-title, .tile h3 {
+  h1, h2, h3, .tile h3 {
     text-box: trim-both ideographic-ink;
   }
 }
