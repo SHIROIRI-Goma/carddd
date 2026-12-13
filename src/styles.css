@@ -8,8 +8,8 @@
   --accent-ink: #fff;
   --danger: #a3262a;
   --radius: 10px;
-  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font: "Gen Interface JP", system-ui, sans-serif;
+  --font-display: "Gen Interface JP Display", "Gen Interface JP", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -40,9 +40,9 @@ a:hover { text-decoration: underline; }
   display: flex; align-items: baseline; justify-content: space-between;
   padding: 28px 0 20px; gap: 16px;
 }
-.site-title { color: var(--ink); font-weight: 700; font-size: 1.15rem; letter-spacing: .02em; }
+.site-title { color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; letter-spacing: .02em; }
 .site-title:hover { text-decoration: none; }
-.site-desc { color: var(--muted); font-weight: 400; font-size: .8rem; margin-left: .8em; }
+.site-desc { font-family: var(--font); color: var(--muted); font-weight: 400; font-size: .8rem; margin-left: .8em; }
 .site-header nav { display: flex; gap: 18px; font-size: .9rem; }
 
 .search {
@@ -61,25 +61,25 @@ a:hover { text-decoration: underline; }
   transition: border-color .15s, transform .15s;
 }
 .tile:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
-.tile h3 { margin: 0 0 6px; font-size: 1rem; line-height: 1.5; }
+.tile h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1rem; line-height: 1.5; }
 .tile p { margin: 0 0 8px; font-size: .86rem; line-height: 1.7; color: var(--muted); overflow-wrap: anywhere; }
 .tile time { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* カードページ */
 .card-page { max-width: 720px; margin: 0 auto; }
-.card-page h1 { font-size: 1.7rem; line-height: 1.45; margin: .4em 0 .2em; }
+.card-page h1 { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.45; margin: .4em 0 .2em; }
 .card-page h2 { font-size: .85rem; color: var(--muted); font-weight: 600; letter-spacing: .08em; margin: 48px 0 14px; }
 .meta { display: flex; gap: 14px; align-items: baseline; font-size: .82rem; color: var(--muted); margin-bottom: 28px; }
 .meta a { margin-left: auto; }
 .card-page .tiles { column-width: 200px; }
 
 .prose { overflow-wrap: anywhere; }
-.prose h2, .prose h3 { color: var(--ink); letter-spacing: 0; font-size: 1.2rem; margin: 2em 0 .6em; }
+.prose h2, .prose h3 { font-family: var(--font-display); color: var(--ink); letter-spacing: 0; font-size: 1.2rem; margin: 2em 0 .6em; }
 .prose h3 { font-size: 1.05rem; }
 .prose p { margin: 0 0 1.1em; }
 .prose ul, .prose ol { padding-left: 1.4em; margin: 0 0 1.1em; }
 .prose blockquote { margin: 0 0 1.1em; padding: .1em 1em; border-left: 3px solid var(--line); color: var(--muted); }
-.prose code { font-family: var(--mono); font-size: .88em; background: var(--line); padding: .1em .35em; border-radius: 4px; }
+.prose code { font-family: var(--font); font-size: .88em; background: var(--line); padding: .1em .35em; border-radius: 4px; }
 .prose pre { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; }
 .prose pre code { background: none; padding: 0; }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
@@ -100,7 +100,7 @@ label input, .title-input, .body-input {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
 }
 label input { margin-top: 4px; padding: 9px 12px; font-size: .95rem; }
-.title-input { padding: 10px 14px; font-size: 1.3rem; font-weight: 700; margin-bottom: 14px; }
+.title-input { font-family: var(--font-display); padding: 10px 14px; font-size: 1.3rem; font-weight: 700; margin-bottom: 14px; }
 .body-input { min-height: 56vh; padding: 14px 16px; resize: vertical; line-height: 1.8; font-size: .98rem; }
 .actions { display: flex; gap: 10px; margin: 16px 0 8px; flex-wrap: wrap; }
 .button {
