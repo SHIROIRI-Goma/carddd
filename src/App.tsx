@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SITE_TITLE } from './config'
 import { buildGraph, type Card } from './lib/cards'
+import { isConfigured, loadSettings, pinFile } from './lib/github'
 import { go, useRoute } from './lib/router'
 import Home from './views/Home'
 import CardView from './views/CardView'
 import Editor from './views/Editor'
 import SettingsView from './views/SettingsView'
 import ThemeToggle from './views/ThemeToggle'
-import { Back, Dots, Plus, Search } from './views/Icons'
+import { Back, Close, Dots, Plus, Search } from './views/Icons'
 
 export type Store = {
   cards: Card[]
@@ -53,6 +54,21 @@ export default function App() {
     setSearchOpen(false)
   }
 
+  // ピン留め: 画面は先に更新し、GitHub への保存に失敗したら元に戻す
+  const [flash, setFlash] = useState('')
+  const onPin = useCallback(async (card: Card, pinned: boolean) => {
+    const s = loadSettings()
+    if (!isConfigured(s)) return go('#/settings')
+    upsert({ ...card, pinned })
+    try {
+      await pinFile(s, card.title, pinned)
+    } catch (e) {
+      upsert(card)
+      setFlash((e as Error).message)
+      setTimeout(() => setFlash(''), 5000)
+    }
+  }, [upsert])
+
   const graph = useMemo(() => buildGraph(cards ?? []), [cards])
 
   useEffect(() => {
@@ -62,14 +78,11 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="bar">
-        {route.name !== 'home' ? (
-          <a className="ghost" href="#/" aria-label="Back to all cards" title="All cards"><Back /></a>
-        ) : (
-          <span />
-        )}
-        <nav>
-          {searchOpen && (
+      <header className={`bar${searchOpen ? ' searching' : ''}`}>
+        {searchOpen ? (
+          // 検索中はバー全体を入力欄に置き換える（高さは変えない）
+          <>
+            <span className="bar-mark"><Search /></span>
             <input
               ref={searchRef}
               className="bar-search"
@@ -84,28 +97,42 @@ export default function App() {
               onKeyDown={(e) => e.key === 'Escape' && closeSearch()}
               onBlur={() => !query && setSearchOpen(false)}
             />
-          )}
-          <button
-            className="ghost"
-            aria-label="Search"
-            title="Search"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
-          >
-            <Search />
-          </button>
-          <a className="ghost" href="#/new/" aria-label="New card" title="New"><Plus /></a>
-          <ThemeToggle />
-          <a className="ghost" href="#/settings" aria-label="Settings" title="Settings"><Dots /></a>
-        </nav>
+            <button
+              className="ghost"
+              aria-label="Close search"
+              title="Close"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={closeSearch}
+            >
+              <Close />
+            </button>
+          </>
+        ) : (
+          <>
+            {route.name !== 'home' ? (
+              <a className="ghost" href="#/" aria-label="Back to all cards" title="All cards"><Back /></a>
+            ) : (
+              <span />
+            )}
+            <nav>
+              <button className="ghost" aria-label="Search" title="Search" onClick={() => setSearchOpen(true)}>
+                <Search />
+              </button>
+              <a className="ghost" href="#/new/" aria-label="New card" title="New"><Plus /></a>
+              <ThemeToggle />
+              <a className="ghost" href="#/settings" aria-label="Settings" title="Settings"><Dots /></a>
+            </nav>
+          </>
+        )}
       </header>
+      {flash && <p className="notice error">{flash}</p>}
       <main>
         {error && <p className="notice error">{error}</p>}
         {!cards && !error && <p className="notice">…</p>}
         {cards && (
           <>
             {route.name === 'home' && <Home cards={cards} query={query} />}
-            {route.name === 'card' && <CardView title={route.title} cards={cards} graph={graph} />}
+            {route.name === 'card' && <CardView title={route.title} cards={cards} graph={graph} onPin={onPin} />}
             {(route.name === 'new' || route.name === 'edit') && (
               <Editor
                 key={`${route.name}:${route.title}`}

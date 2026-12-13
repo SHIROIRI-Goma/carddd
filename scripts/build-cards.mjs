@@ -1,5 +1,5 @@
 // cards/*.md を読み、public/cards.json を生成する。
-// 形式: [{ title, body, created, updated }]  （リンク/バックリンクは実行時にブラウザ側で計算）
+// 形式: [{ title, body, created, updated, pinned }]  （リンク/バックリンクは実行時にブラウザ側で計算）
 import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, basename } from 'node:path'
 
@@ -29,6 +29,7 @@ for (const f of readdirSync(dir)) {
     body: body.replace(/^\s+/, ''),
     created: meta.created || mtime,
     updated: meta.updated || meta.created || mtime,
+    pinned: meta.pinned === 'true',
   })
 }
 cards.sort((a, b) => b.updated.localeCompare(a.updated))

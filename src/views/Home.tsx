@@ -15,11 +15,21 @@ export default function Home({ cards, query }: { cards: Card[]; query: string })
   if (shown.length === 0) {
     return <p className="notice">{cards.length === 0 ? 'No cards yet. Press + to write one.' : 'No results.'}</p>
   }
+  // ピン留めしたカードは常に上段。残りは更新の新しい順
+  const pinned = shown.filter((c) => c.pinned)
+  const rest = shown.filter((c) => !c.pinned)
   return (
-    <div className="tiles">
-      {shown.map((c) => (
-        <Tile key={c.title} card={c} />
-      ))}
-    </div>
+    <>
+      {pinned.length > 0 && (
+        <div className={`tiles pinned${rest.length ? ' has-rest' : ''}`}>
+          {pinned.map((c) => <Tile key={c.title} card={c} />)}
+        </div>
+      )}
+      {rest.length > 0 && (
+        <div className="tiles">
+          {rest.map((c) => <Tile key={c.title} card={c} />)}
+        </div>
+      )}
+    </>
   )
 }

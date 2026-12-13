@@ -25,3 +25,10 @@ export const Link = () => (
   </svg>
 )
 export const Pencil = () => <svg {...base}><path d="M10.5 3 13 5.5 5.5 13H3v-2.5zM9 4.5 11.5 7" /></svg>
+export const Close = () => <svg {...base}><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
+export const Pin = ({ filled = false }: { filled?: boolean }) => (
+  <svg {...base} strokeLinejoin="round">
+    <path d="M6 2.5h4M7 2.5v4L5 9.5h6L9 6.5v-4M8 9.5V14" />
+    {filled && <path d="M7 6.5 5 9.5h6L9 6.5z" fill="currentColor" />}
+  </svg>
+)

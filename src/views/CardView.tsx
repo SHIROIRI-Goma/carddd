@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
 import { fmtDate, type Card, type Graph } from '../lib/cards'
 import { newHref, renderMarkdown } from '../lib/markdown'
-import { Link, Pencil, Plus } from './Icons'
+import { Link, Pencil, Pin, Plus } from './Icons'
 import Tile from './Tile'
 
-export default function CardView({ title, cards, graph }: { title: string; cards: Card[]; graph: Graph }) {
+export default function CardView({
+  title, cards, graph, onPin,
+}: { title: string; cards: Card[]; graph: Graph; onPin: (card: Card, pinned: boolean) => void }) {
   const byTitle = useMemo(() => new Map(cards.map((c) => [c.title, c])), [cards])
   const card = byTitle.get(title)
   const html = useMemo(
@@ -19,7 +21,7 @@ export default function CardView({ title, cards, graph }: { title: string; cards
       <article className="card-page">
         <h1>{title}</h1>
         <div className="meta">
-          <a className="ghost ghost-sm" href={newHref(title)} aria-label="Create this card" title="Create"><Plus /></a>
+          <a className="ghost ghost-sm meta-end" href={newHref(title)} aria-label="Create this card" title="Create"><Plus /></a>
         </div>
         {back.length === 0 ? (
           <p className="notice">Not found.</p>
@@ -36,6 +38,15 @@ export default function CardView({ title, cards, graph }: { title: string; cards
       <div className="meta">
         <time>{fmtDate(card.updated)}</time>
         {card.created.slice(0, 10) !== card.updated.slice(0, 10) && <span>· {fmtDate(card.created)}</span>}
+        <button
+          className="ghost ghost-sm meta-end"
+          onClick={() => onPin(card, !card.pinned)}
+          aria-label={card.pinned ? 'Unpin' : 'Pin'}
+          aria-pressed={!!card.pinned}
+          title={card.pinned ? 'Unpin' : 'Pin'}
+        >
+          <Pin filled={!!card.pinned} />
+        </button>
         <a
           className="ghost ghost-sm"
           href={`#/edit/${encodeURIComponent(card.title)}`}

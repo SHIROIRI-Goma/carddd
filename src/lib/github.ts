@@ -106,14 +106,30 @@ export async function deleteFile(s: Settings, title: string, sha: string, messag
   if (!res.ok) return fail(res)
 }
 
-/** ファイル内容 → { created, body } */
-export function parseFile(raw: string): { created?: string; body: string } {
+/** ファイル内容 → { created, updated, pinned, body } */
+export function parseFile(raw: string): { created?: string; updated?: string; pinned: boolean; body: string } {
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw)
-  if (!m) return { body: raw }
-  const created = /^created:\s*(.+)$/m.exec(m[1])?.[1].trim()
-  return { created, body: m[2].replace(/^\s+/, '') }
+  if (!m) return { pinned: false, body: raw }
+  const get = (k: string) => new RegExp(`^${k}:\\s*(.+)$`, 'm').exec(m[1])?.[1].trim()
+  return {
+    created: get('created'),
+    updated: get('updated'),
+    pinned: get('pinned') === 'true',
+    body: m[2].replace(/^\s+/, ''),
+  }
 }
 
-export function serializeFile(created: string, updated: string, body: string): string {
-  return `---\ncreated: ${created}\nupdated: ${updated}\n---\n\n${body.replace(/\s+$/, '')}\n`
+export function serializeFile(created: string, updated: string, body: string, pinned = false): string {
+  const pin = pinned ? 'pinned: true\n' : ''
+  return `---\ncreated: ${created}\nupdated: ${updated}\n${pin}---\n\n${body.replace(/\s+$/, '')}\n`
+}
+
+/** ピン留めの切り替え。本文と更新日時は変えず、frontmatter の pinned だけを書き換えてコミットする */
+export async function pinFile(s: Settings, title: string, pinned: boolean) {
+  const f = await getFile(s, title)
+  if (!f) throw new Error('This card is not in the repository yet.')
+  const p = parseFile(f.text)
+  const now = new Date().toISOString()
+  const created = p.created ?? now
+  await putFile(s, title, serializeFile(created, p.updated ?? created, p.body, pinned), f.sha, `${pinned ? 'pin' : 'unpin'}: ${title}`)
 }

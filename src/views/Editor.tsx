@@ -34,7 +34,7 @@ export default function Editor({ mode, initialTitle, store }: Props) {
   const [loading, setLoading] = useState(mode === 'edit')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const remote = useRef<{ sha?: string; created?: string }>({})
+  const remote = useRef<{ sha?: string; created?: string; pinned?: boolean }>({})
   const dirty = useRef(false)
   const area = useRef<HTMLTextAreaElement>(null)
 
@@ -48,7 +48,7 @@ export default function Editor({ mode, initialTitle, store }: Props) {
       .then((f) => {
         if (f) {
           const p = parseFile(f.text)
-          remote.current = { sha: f.sha, created: p.created }
+          remote.current = { sha: f.sha, created: p.created, pinned: p.pinned }
           setBody(p.body)
         } else {
           setBody(store.cards.find((c) => c.title === initialTitle)?.body ?? '')
@@ -117,10 +117,12 @@ export default function Editor({ mode, initialTitle, store }: Props) {
         if (exists) throw new Error('A card with this title already exists.')
       }
       const now = new Date().toISOString()
-      created = created ?? store.cards.find((c) => c.title === t)?.created ?? now
-      await putFile(settings, t, serializeFile(created, now, body), sha, `${mode === 'new' ? 'add' : 'update'}: ${t}`)
+      const existing = store.cards.find((c) => c.title === t)
+      created = created ?? existing?.created ?? now
+      const pinned = remote.current.pinned ?? existing?.pinned ?? false
+      await putFile(settings, t, serializeFile(created, now, body, pinned), sha, `${mode === 'new' ? 'add' : 'update'}: ${t}`)
       dirty.current = false
-      store.upsert({ title: t, body: body.replace(/\s+$/, ''), created, updated: now })
+      store.upsert({ title: t, body: body.replace(/\s+$/, ''), created, updated: now, pinned })
       go(`#/c/${encodeURIComponent(t)}`)
     } catch (e) {
       setErr((e as Error).message)

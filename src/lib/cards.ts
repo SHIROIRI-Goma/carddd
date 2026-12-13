@@ -3,6 +3,7 @@ export type Card = {
   body: string
   created: string
   updated: string
+  pinned?: boolean
 }
 
 /** コードブロック/インラインコードを除いた本文（リンク抽出用） */
