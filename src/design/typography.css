@@ -1,0 +1,75 @@
+/*
+ * タイポグラフィ基底ルール — DESIGN.md「組版ルール」の実装。
+ * 和文はベタ組みを基本とし、字間・約物・和欧文の間隔はブラウザの組版機能に任せる。
+ */
+
+:root {
+  font-family: var(--font);
+  font-size: 100%;                 /* ユーザーのブラウザ設定を尊重。固定 px は置かない */
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  letter-spacing: 0;
+  text-autospace: normal;          /* 和欧文の間隔は原稿に半角スペースを手で入れず、これに任せる */
+  text-spacing-trim: trim-start;   /* 行頭の括弧のアキを詰める */
+  line-break: strict;
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* 字詰めカーニング: 和文本文はベタ組み。英文・見出しは normal */
+:root:lang(ja) { font-kerning: none; }
+:lang(en) { font-kerning: normal; }
+
+/* 見出し: Display 版（字間が詰まった版）+ 太さ700 + カーニング有効 */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  font-kerning: normal;
+  text-wrap: balance;
+  letter-spacing: 0;
+}
+@supports (word-break: auto-phrase) {
+  h1:lang(ja), h2:lang(ja), h3:lang(ja), h4:lang(ja), h5:lang(ja), h6:lang(ja) {
+    word-break: auto-phrase;
+  }
+}
+
+/* コード類も Gen Interface JP（等幅書体には切り替えない） */
+code, pre, kbd, samp { font-family: var(--font); }
+
+/* 強調: 和文は斜体にせず太字 */
+:lang(ja) :is(em, cite, address, i, dfn) { font-style: unset; }
+em { font-weight: var(--fw-bold); }
+strong, b { font-weight: var(--fw-bold); }
+
+/* 自動の和欧文間隔を止める要素 */
+pre, textarea, [contenteditable],
+input:not([type="button" i], [type="submit" i], [type="reset" i], [type="image" i]) {
+  text-autospace: no-autospace;
+}
+pre, textarea { text-spacing-trim: space-all; }
+
+/* 日付・数字: 幅をそろえる */
+time {
+  text-autospace: no-autospace;
+  text-autospace: ideograph-alpha;  /* 非対応のブラウザは直前の指定に落ちる */
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* 行頭・行末の約物のぶら下げ（Safari のみ対応）。はみ出しを避けて行末に全角1字分の余白を取る */
+@supports (hanging-punctuation: last allow-end) {
+  .prose :is(p, li) {
+    hanging-punctuation: last allow-end;
+    padding-inline-end: 1ic;
+  }
+}
+
+/* 見出しのハーフレディングを取り除き、余白を数値どおりに見せる */
+@supports (text-box: trim-both ideographic-ink) {
+  h1, h2, h3, .site-title, .tile h3 {
+    text-box: trim-both ideographic-ink;
+  }
+}
+
+/* 和文の段落に text-wrap: pretty と text-align: justify は使わない（DESIGN.md 参照） */

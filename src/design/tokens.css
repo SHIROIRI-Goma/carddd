@@ -1,0 +1,60 @@
+/*
+ * デザイントークン — DESIGN.md の定義と一対一で対応する。値を変える前に DESIGN.md を読むこと。
+ * 文字に関わる長さは rem、罫線など細部は px。:root に固定の px font-size を置かない。
+ */
+:root {
+  /* ---- 書体 ---- */
+  --font: "Gen Interface JP", sans-serif;
+  --font-display: "Gen Interface JP Display", "Gen Interface JP", sans-serif;
+  --fw-regular: 400;
+  --fw-bold: 700;
+
+  /* ---- 文字サイズ: 調和数列  基準 1rem(=16px) × 8 / n ---- */
+  --fs-1: 8rem;               /* 128px   */
+  --fs-2: 4rem;               /*  64px   */
+  --fs-3: calc(8rem / 3);     /* 42.667px */
+  --fs-4: 2rem;               /*  32px   */
+  --fs-5: 1.6rem;             /*  25.6px */
+  --fs-6: calc(8rem / 6);     /* 21.333px */
+  --fs-7: calc(8rem / 7);     /* 18.286px */
+  --fs-8: 1rem;               /*  16px  本文 */
+  --fs-9: calc(8rem / 9);     /* 14.222px */
+  --fs-10: 0.8rem;            /*  12.8px キャプション */
+
+  /* 役割 → スケール */
+  --fs-title: var(--fs-4);    /* カードのタイトル */
+  --fs-h2: var(--fs-6);
+  --fs-h3: var(--fs-7);
+  --fs-body: var(--fs-8);
+  --fs-small: var(--fs-9);
+  --fs-caption: var(--fs-10);
+
+  /* ---- 行送り: 単位なしの数値。各サイズで 4px グリッド（16px 基準）に乗るよう決める ---- */
+  --lh-body: 1.75;            /* 16px  → 28px */
+  --lh-title: 1.25;           /* 32px  → 40px / 25.6px → 32px */
+  --lh-h2: 1.5;               /* 21.333px → 32px */
+  --lh-h3: 1.3125;            /* 18.286px → 24px */
+  --lh-small: 1.6875;         /* 14.222px → 24px */
+  --lh-caption: 1.5625;       /* 12.8px → 20px */
+
+  /* ---- 縦のリズム: 本文の1行分 = 28px ---- */
+  --line: 1.75rem;
+
+  /* ---- 余白: 8px × フィボナッチ数（1,2,3,5,8,13） ---- */
+  --sp-1: 0.5rem;             /*   8px */
+  --sp-2: 1rem;               /*  16px */
+  --sp-3: 1.5rem;             /*  24px */
+  --sp-4: 2.5rem;             /*  40px */
+  --sp-5: 4rem;               /*  64px */
+  --sp-6: 6.5rem;             /* 104px */
+
+  /* ---- 行長: 全角40字（16px × 40 = 640px = 128px × 5） ---- */
+  --measure: 40rem;
+  --tile-w: 16rem;            /* 256px = 128px × 2 */
+  --app-w: 67rem;             /* タイル4列 + 余白 3 つ = 1072px */
+}
+
+/* 狭い画面: タイトルだけスケールを1段下げる（連続値にせず、スケール上の段で切り替える） */
+@media (max-width: 36rem) {
+  :root { --fs-title: var(--fs-5); }
+}

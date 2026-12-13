@@ -37,13 +37,13 @@ export default function CardView({ title, cards, graph }: { title: string; cards
       <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
       {out.length > 0 && (
         <section>
-          <h2>リンク先</h2>
+          <h2 className="label">リンク先</h2>
           <div className="tiles">{out.map((c) => <Tile key={c.title} card={c} />)}</div>
         </section>
       )}
       {back.length > 0 && (
         <section>
-          <h2>バックリンク</h2>
+          <h2 className="label">バックリンク</h2>
           <div className="tiles">{back.map((c) => <Tile key={c.title} card={c} />)}</div>
         </section>
       )}

@@ -29,6 +29,9 @@ npm run dev
 ```
 `cards/*.md` を直接編集して試せる（`npm run cards` で `public/cards.json` が再生成される）。
 
+## デザイン
+見た目（特にタイポグラフィ）の決まりごとは [DESIGN.md](./DESIGN.md) にまとめてあります。書体は Gen Interface JP のみで、文字サイズ・余白は `src/design/tokens.css` のトークンから選びます。
+
 ## 仕組み
 - `scripts/build-cards.mjs` が `cards/*.md` を `cards.json` にまとめる。リンク・バックリンクはブラウザ側で計算する。
 - 保存直後はサイトの `cards.json` がまだ古いので、手元の状態を先に更新して表示する（ページを再読み込みすると、ビルド完了までは古い内容に戻る）。
