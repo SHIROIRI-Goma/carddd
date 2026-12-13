@@ -56,12 +56,14 @@
   --app-w: 67rem;             /* タイル4列 + 余白 3 つ = 1072px */
 
   /* ---- 形 ---- */
-  --radius: 2px;              /* ソリッド: ほぼ角。影は使わない */
+  --radius-sm: 4px;           /* 行内コード */
+  --radius: 8px;              /* ボタン・入力欄・コードブロック・パレット */
+  --radius-lg: 12px;          /* タイル・プレビュー。影は使わない */
 }
 
 /*
  * ---- 色: ライト / ダーク（<html data-theme> で切り替え）----
- * どちらも純白・純黒を避け、本文のコントラストは約 12:1（AAA）に収める。まぶしさを抑えるため彩度は低く保つ。
+ * どちらも純白・純黒を避け、本文のコントラストは約 12:1（AAA）に収める。まぶしさを抑えるため彩度は低く保つ。ダークは深い緑を基調にする。
  */
 :root,
 :root[data-theme="light"] {
@@ -78,15 +80,15 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #17181a;
-  --surface: #1d1e21;
-  --ink: #d9d9d4;
-  --muted: #8f9096;
-  --border: #2d2f33;
-  --border-strong: #464850;
-  --accent: #8fb0dc;
-  --danger: #e07a7a;
-  --selection: rgb(143 176 220 / .28);
+  --bg: #0f1c17;              /* 深い緑 */
+  --surface: #15251e;
+  --ink: #d2ddd4;
+  --muted: #8ca498;
+  --border: #22392f;
+  --border-strong: #3a5648;
+  --accent: #8fd0b4;
+  --danger: #e8938a;
+  --selection: rgb(143 208 180 / .28);
 }
 
 /* 狭い画面: タイトルだけスケールを1段下げる（連続値にせず、スケール上の段で切り替える） */
