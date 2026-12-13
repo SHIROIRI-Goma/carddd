@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { fmtDate, type Card, type Graph } from '../lib/cards'
-import { cardHref, newHref, renderMarkdown } from '../lib/markdown'
+import { newHref, renderMarkdown } from '../lib/markdown'
+import { Link, Pencil, Plus } from './Icons'
+import Tile from './Tile'
 
 export default function CardView({ title, cards, graph }: { title: string; cards: Card[]; graph: Graph }) {
   const byTitle = useMemo(() => new Map(cards.map((c) => [c.title, c])), [cards])
@@ -9,20 +11,24 @@ export default function CardView({ title, cards, graph }: { title: string; cards
     () => (card ? renderMarkdown(card.body, new Set(byTitle.keys())) : ''),
     [card, byTitle],
   )
+  const back = (graph.backlinks.get(title) ?? []).map((t) => byTitle.get(t)!).filter(Boolean)
 
+  // カードそのものは無いが、リンクや #タグ として参照されている名前: 参照元を主役にして見せる
   if (!card) {
     return (
       <article className="card-page">
         <h1>{title}</h1>
-        <p className="notice">Not found.</p>
-        <p>
-          <a className="button" href={newHref(title)}>Create</a>
-        </p>
+        <div className="meta">
+          <a className="ghost ghost-sm" href={newHref(title)} aria-label="Create this card" title="Create"><Plus /></a>
+        </div>
+        {back.length === 0 ? (
+          <p className="notice">Not found.</p>
+        ) : (
+          <div className="tiles">{back.map((c) => <Tile key={c.title} card={c} />)}</div>
+        )}
       </article>
     )
   }
-
-  const back = (graph.backlinks.get(title) ?? []).map((t) => byTitle.get(t)!).filter(Boolean)
 
   return (
     <article className="card-page">
@@ -30,17 +36,20 @@ export default function CardView({ title, cards, graph }: { title: string; cards
       <div className="meta">
         <time>{fmtDate(card.updated)}</time>
         {card.created.slice(0, 10) !== card.updated.slice(0, 10) && <span>· {fmtDate(card.created)}</span>}
-        <a className="ghost-text" href={`#/edit/${encodeURIComponent(card.title)}`}>Edit</a>
+        <a
+          className="ghost ghost-sm"
+          href={`#/edit/${encodeURIComponent(card.title)}`}
+          aria-label="Edit"
+          title="Edit"
+        >
+          <Pencil />
+        </a>
       </div>
       <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
       {back.length > 0 && (
         <section className="backlinks">
-          <h2 className="label">Backlinks</h2>
-          <ul>
-            {back.map((c) => (
-              <li key={c.title}><a href={cardHref(c.title)}>{c.title}</a></li>
-            ))}
-          </ul>
+          <div className="backlinks-mark" role="img" aria-label="Backlinks" title="Backlinks"><Link /></div>
+          <div className="tiles">{back.map((c) => <Tile key={c.title} card={c} />)}</div>
         </section>
       )}
     </article>

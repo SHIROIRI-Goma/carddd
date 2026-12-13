@@ -1,5 +1,6 @@
 import { Marked, type TokenizerAndRendererExtension } from 'marked'
 import DOMPurify from 'dompurify'
+import { TAG_BEFORE, TAG_CHARS, TAG_ENCLOSED } from './cards'
 
 export const cardHref = (title: string) => `#/c/${encodeURIComponent(title)}`
 export const newHref = (title: string) => `#/new/${encodeURIComponent(title)}`
@@ -43,8 +44,38 @@ function wikilink(titles: Set<string>): TokenizerAndRendererExtension {
   }
 }
 
+// #タグ: 行頭または空白の直後の #語。バックリンクと同じく、同名のカードへのリンクとして働く
+function hashtag(): TokenizerAndRendererExtension {
+  const plainAt = new RegExp(`${TAG_BEFORE}#(?=${TAG_CHARS})`, 'u')
+  const enclosedAt = new RegExp(`#(?=${TAG_CHARS}+#)`, 'u')
+  const enclosed = new RegExp(`^${TAG_ENCLOSED}`, 'u')
+  const plain = new RegExp(`^#(${TAG_CHARS}+)`, 'u')
+  return {
+    name: 'hashtag',
+    level: 'inline',
+    start(src: string) {
+      const a = plainAt.exec(src)
+      const b = enclosedAt.exec(src)
+      const ia = a ? a.index + a[1].length : -1
+      const ib = b ? b.index : -1
+      const hits = [ia, ib].filter((i) => i >= 0)
+      return hits.length ? Math.min(...hits) : undefined
+    },
+    tokenizer(src: string) {
+      const m = enclosed.exec(src) ?? plain.exec(src)
+      if (!m) return undefined
+      return { type: 'hashtag', raw: m[0], target: m[1].normalize('NFC') }
+    },
+    renderer(token) {
+      const t = (token as unknown as { target: string }).target
+      // 参照元が無くても、タグのページ（参照元の一覧）に行ける。常に通常のリンクとして見せる
+      return `<a class="wikilink tag" href="${esc(cardHref(t))}">#${esc(t)}</a>`
+    },
+  }
+}
+
 export function renderMarkdown(body: string, titles: Set<string>): string {
-  const md = new Marked({ gfm: true, breaks: true, extensions: [wikilink(titles)] })
+  const md = new Marked({ gfm: true, breaks: true, extensions: [wikilink(titles), hashtag()] })
   const html = md.parse(body, { async: false }) as string
   return DOMPurify.sanitize(html)
 }

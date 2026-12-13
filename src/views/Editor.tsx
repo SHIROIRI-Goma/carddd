@@ -14,6 +14,7 @@ type Run = (value: string, s: number, e: number) => Change
 // 書式パレット。ラベルは記号か英語（DESIGN.md §9）
 const TOOLS: { id: string; label: string; title: string; run: Run; strong?: boolean }[] = [
   { id: 'link', label: '[[ ]]', title: 'Link  [[ ]]  (Ctrl/⌘+K)', run: (v, s, e) => wrap(v, s, e, '[[', ']]') },
+  { id: 'tag', label: '#', title: 'Tag  #word', run: (v, s, e) => wrap(v, s, e, '#', '') },
   { id: 'bold', label: 'B', title: 'Bold  (Ctrl/⌘+B)', run: (v, s, e) => wrap(v, s, e, '**', '**'), strong: true },
   { id: 'em', label: 'I', title: 'Emphasis  (Ctrl/⌘+I)', run: (v, s, e) => wrap(v, s, e, '*', '*') },
   { id: 'code', label: '<>', title: 'Inline code', run: (v, s, e) => wrap(v, s, e, '`', '`') },

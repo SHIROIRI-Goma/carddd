@@ -18,3 +18,10 @@ export const Contrast = () => (
 export const Search = () => (
   <svg {...base}><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5 14 14" /></svg>
 )
+export const Link = () => (
+  <svg {...base} viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+  </svg>
+)
+export const Pencil = () => <svg {...base}><path d="M10.5 3 13 5.5 5.5 13H3v-2.5zM9 4.5 11.5 7" /></svg>

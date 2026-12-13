@@ -10,36 +10,48 @@ function stripCode(s: string): string {
   return s.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '')
 }
 
+/** ハッシュタグに使える文字（文字・数字・結合記号・_ -）。空白と句読点でタグは終わる */
+export const TAG_CHARS = '[\\p{L}\\p{N}\\p{M}_-]'
+/** `#タグ` の直前に置ける文字: 行頭・空白・開き括弧・和文の句読点など（URL の #fragment や C# を拾わない） */
+export const TAG_BEFORE = '(^|[\\s、。，．,.!?！？（(）)「」『』【】:：;；])'
+/** 囲み形式 `#タグ#`: 空白のない和文の途中でも、語句の範囲を明示できる */
+export const TAG_ENCLOSED = `#(${TAG_CHARS}+)#`
+
+/** 本文が参照しているカード名。[[リンク]] と #タグ はどちらも同じ「リンク」として扱う */
 export function extractLinks(body: string): string[] {
+  const text = stripCode(body)
   const out = new Set<string>()
-  for (const m of stripCode(body).matchAll(/\[\[([^\]\n]+)\]\]/g)) {
+  for (const m of text.matchAll(/\[\[([^\]\n]+)\]\]/g)) {
     const t = m[1].split('|')[0].trim().normalize('NFC')
     if (t) out.add(t)
+  }
+  // 先に囲み形式 #タグ# を拾い、残りから #タグ を拾う
+  const rest = text.replace(new RegExp(TAG_ENCLOSED, 'gu'), (_, t: string) => {
+    out.add(t.normalize('NFC'))
+    return ' '
+  })
+  for (const m of rest.matchAll(new RegExp(`${TAG_BEFORE}#(${TAG_CHARS}+)`, 'gmu'))) {
+    out.add(m[2].normalize('NFC'))
   }
   return [...out]
 }
 
 export type Graph = {
-  /** カード → そのカードが張っているリンク先（存在するカードのみ） */
-  outgoing: Map<string, string[]>
-  /** カード → そのカードを参照しているカード */
+  /** カード名 → そのカードを参照しているカード。まだ存在しないカード名（タグなど）も含む */
   backlinks: Map<string, string[]>
 }
 
 export function buildGraph(cards: Card[]): Graph {
-  const titles = new Set(cards.map((c) => c.title))
-  const outgoing = new Map<string, string[]>()
   const backlinks = new Map<string, string[]>()
   for (const c of cards) {
-    const links = extractLinks(c.body).filter((t) => titles.has(t) && t !== c.title)
-    outgoing.set(c.title, links)
-    for (const t of links) {
+    for (const t of extractLinks(c.body)) {
+      if (t === c.title) continue
       const list = backlinks.get(t) ?? []
       list.push(c.title)
       backlinks.set(t, list)
     }
   }
-  return { outgoing, backlinks }
+  return { backlinks }
 }
 
 export function preview(body: string, max = 140): string {
