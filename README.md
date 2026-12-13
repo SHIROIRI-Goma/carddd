@@ -1,4 +1,4 @@
-# cardnotes
+# Soup
 
 日記・書き散らし用のカード型ホームページ。1カード = `cards/タイトル.md`、GitHub Pages で公開、ブラウザ上のエディタから GitHub にコミットして保存します。
 

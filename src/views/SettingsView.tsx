@@ -31,7 +31,7 @@ export default function SettingsView() {
         Use a fine-grained token limited to this repository (Contents: Read and write). It stays in this browser only.
       </p>
       <label>Owner<input value={s.owner} onChange={set('owner')} placeholder="your-name" /></label>
-      <label>Repository<input value={s.repo} onChange={set('repo')} placeholder="cardnotes" /></label>
+      <label>Repository<input value={s.repo} onChange={set('repo')} placeholder="repository" /></label>
       <label>Branch<input value={s.branch} onChange={set('branch')} placeholder="main" /></label>
       <label>Token<input type="password" value={s.token} onChange={set('token')} placeholder="github_pat_…" autoComplete="off" /></label>
       <div className="actions">
