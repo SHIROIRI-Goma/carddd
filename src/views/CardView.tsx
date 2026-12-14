@@ -19,6 +19,7 @@ export default function CardView({
   const cards = store.cards
   const [editing, setEditing] = useState(startEditing)
   const [caret, setCaret] = useState<number | null>(null)
+  const [focus, setFocus] = useState<'title' | 'body'>('body')
   const byTitle = useMemo(() => new Map(cards.map((c) => [c.title, c])), [cards])
   const card = byTitle.get(title)
   const html = useMemo(
@@ -44,9 +45,10 @@ export default function CardView({
     )
   }
 
-  const beginEdit = (offset: number | null) => {
+  const beginEdit = (offset: number | null, at: 'title' | 'body' = 'body') => {
     if (!isConfigured(loadSettings())) return go('#/settings')
     setCaret(offset)
+    setFocus(at)
     setEditing(true)
   }
   // 本文のクリックで編集へ。リンク・タグは移動、文字を選択しているときは編集に入らない
@@ -57,20 +59,29 @@ export default function CardView({
     beginEdit(caretFromPoint(e.clientX, e.clientY, card.body))
   }
 
+  // 見出しのクリックでタイトルの編集へ。クリックした文字の位置にカーソルを置く
+  const onTitleClick = (e: React.MouseEvent) => {
+    const d = document as Document & {
+      caretPositionFromPoint?: (x: number, y: number) => { offset: number } | null
+      caretRangeFromPoint?: (x: number, y: number) => Range | null
+    }
+    const off = d.caretPositionFromPoint?.(e.clientX, e.clientY)?.offset ?? d.caretRangeFromPoint?.(e.clientX, e.clientY)?.startOffset ?? null
+    beginEdit(off, 'title')
+  }
+
   if (editing) {
     return (
       <article className="card-page">
-        <EditSession mode="edit" initialTitle={card.title} store={store} caret={caret} onClose={() => setEditing(false)} />
+        <EditSession mode="edit" initialTitle={card.title} store={store} focus={focus} caret={caret} onClose={() => setEditing(false)} />
       </article>
     )
   }
 
   return (
     <article className="card-page">
-      <h1>{card.title}</h1>
+      <h1 className="editable" onClick={onTitleClick}>{card.title}</h1>
       <div className="meta">
         <time>{fmtDate(card.updated)}</time>
-        {card.created.slice(0, 10) !== card.updated.slice(0, 10) && <span>· {fmtDate(card.created)}</span>}
         <button
           className="ghost ghost-sm meta-end"
           onClick={() => onPin(card, !card.pinned)}

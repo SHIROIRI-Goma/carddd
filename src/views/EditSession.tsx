@@ -30,7 +30,9 @@ type Props = {
   mode: 'new' | 'edit'
   initialTitle: string
   store: Store
-  /** 入力欄を開いたときのカーソル位置（本文のクリック位置から推定）。null なら末尾 */
+  /** 最初にカーソルを置く場所。'title' は見出し、'body' は本文 */
+  focus?: 'title' | 'body'
+  /** そのカーソル位置（クリック位置から推定）。null なら末尾 */
   caret?: number | null
   /** 閲覧に戻る（保存後・破棄後）。新規作成では保存後に自分でカードページへ移る */
   onClose: () => void
@@ -40,7 +42,7 @@ type Props = {
  * カードページの中で、見出し以外をその場で書き換える（DESIGN.md §9-7）。
  * 見出し・メタ行・本文の入力欄までを描く。親は <article className="card-page"> を用意する。
  */
-export default function EditSession({ mode, initialTitle, store, caret = null, onClose }: Props) {
+export default function EditSession({ mode, initialTitle, store, focus = 'body', caret = null, onClose }: Props) {
   const settings = loadSettings()
   const existing = store.cards.find((c) => c.title === initialTitle)
   const [title, setTitle] = useState(initialTitle)
@@ -52,6 +54,7 @@ export default function EditSession({ mode, initialTitle, store, caret = null, o
   const base = useRef(mode === 'edit' ? (existing?.body ?? '') : '') // 開いた時点の本文（変更の有無の基準）
   const titleBase = useRef(initialTitle)
   const area = useRef<HTMLTextAreaElement>(null)
+  const titleEl = useRef<HTMLInputElement>(null)
   const dirty = body !== base.current || title !== titleBase.current
 
   // 既存カードは GitHub から最新を取得（ビルド待ちの古い内容で上書きしないため）。取得中は入力欄を触れなくする
@@ -104,18 +107,31 @@ export default function EditSession({ mode, initialTitle, store, caret = null, o
   // 開いたときの一度だけ: クリックした位置にカーソルを置く。ページはスクロールさせない
   const placed = useRef(false)
   useEffect(() => {
-    const ta = area.current
-    if (!ta || loading || placed.current || mode !== 'edit') return
+    if (placed.current || mode !== 'edit') return
+    const el = focus === 'title' ? titleEl.current : area.current
+    if (!el || (focus === 'body' && loading)) return
     placed.current = true
-    const pos = caret !== null && caret <= ta.value.length ? caret : ta.value.length
-    ta.focus({ preventScroll: true })
-    ta.setSelectionRange(pos, pos)
-  }, [loading, caret, mode])
+    const pos = caret !== null && caret <= el.value.length ? caret : el.value.length
+    el.focus({ preventScroll: true })
+    el.setSelectionRange(pos, pos)
+  }, [loading, caret, mode, focus])
+
+  // 入力欄の外（ボタンなど）にフォーカスがあっても Esc / Ctrl+S を効かせる
+  const latest = useRef<(e: React.KeyboardEvent) => void>(() => {})
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (t === area.current || t === titleEl.current) return
+      latest.current(e as unknown as React.KeyboardEvent)
+    }
+    document.addEventListener('keydown', h)
+    return () => document.removeEventListener('keydown', h)
+  }, [])
 
   if (!isConfigured(settings)) {
     return (
       <>
-        <h1>{mode === 'new' ? 'New' : title}</h1>
+        <h1>{mode === 'new' ? 'New' : initialTitle}</h1>
         <p className="notice">GitHub repository and token are not set.</p>
         <p><a className="button" href="#/settings">Open settings</a></p>
       </>
@@ -141,28 +157,40 @@ export default function EditSession({ mode, initialTitle, store, caret = null, o
     if (busy || loading) return
     setErr('')
     const t = title.trim().normalize('NFC')
-    const problem = mode === 'new' ? validateTitle(t) : null
+    const renamed = mode === 'edit' && t !== initialTitle
+    const problem = mode === 'new' || renamed ? validateTitle(t) : null
     if (problem) return setErr(problem)
-    if (mode === 'new' && store.cards.some((c) => c.title === t)) {
+    if ((mode === 'new' || renamed) && store.cards.some((c) => c.title === t)) {
       return setErr('A card with this title already exists.')
     }
+    if (renamed && !remote.current.sha) return setErr('Could not read the current file. Try again.')
     setBusy(true)
     try {
       let { sha, created } = remote.current
-      if (mode === 'new') {
+      if (mode === 'new' || renamed) {
         // ビルド前の同名ファイルを上書きしないよう、実体を確認
         const exists = await getFile(settings, t)
         if (exists) throw new Error('A card with this title already exists.')
+        sha = undefined
       }
       const now = new Date().toISOString()
-      const prior = store.cards.find((c) => c.title === t)
+      const prior = store.cards.find((c) => c.title === initialTitle)
       created = created ?? prior?.created ?? now
       const pinned = remote.current.pinned ?? prior?.pinned ?? false
-      await putFile(settings, t, serializeFile(created, now, body, pinned), sha, `${mode === 'new' ? 'add' : 'update'}: ${t}`)
+      await putFile(settings, t, serializeFile(created, now, body, pinned), sha, `${mode === 'new' ? 'add' : renamed ? 'rename' : 'update'}: ${t}`)
+      if (renamed) {
+        try {
+          await deleteFile(settings, initialTitle, remote.current.sha!, `rename: ${initialTitle} -> ${t}`)
+        } catch (e) {
+          store.upsert({ title: t, body: body.replace(/\s+$/, ''), created, updated: now, pinned })
+          throw new Error(`Saved as "${t}", but could not delete "${initialTitle}": ${(e as Error).message}`)
+        }
+        store.remove(initialTitle)
+      }
       base.current = body
       titleBase.current = title
       store.upsert({ title: t, body: body.replace(/\s+$/, ''), created, updated: now, pinned })
-      if (mode === 'new') go(`#/c/${encodeURIComponent(t)}`)
+      if (mode === 'new' || renamed) go(`#/c/${encodeURIComponent(t)}`)
       else onClose()
     } catch (e) {
       setErr((e as Error).message)
@@ -182,14 +210,14 @@ export default function EditSession({ mode, initialTitle, store, caret = null, o
 
   const del = async () => {
     if (!remote.current.sha || busy) return
-    if (!window.confirm(`Delete "${title}"? It stays in Git history.`)) return
+    if (!window.confirm(`Delete "${initialTitle}"? It stays in Git history.`)) return
     setBusy(true)
     setErr('')
     try {
-      await deleteFile(settings, title, remote.current.sha, `delete: ${title}`)
+      await deleteFile(settings, initialTitle, remote.current.sha, `delete: ${initialTitle}`)
       base.current = body
       titleBase.current = title
-      store.remove(title)
+      store.remove(initialTitle)
       go('#/')
     } catch (e) {
       setErr((e as Error).message)
@@ -215,21 +243,25 @@ export default function EditSession({ mode, initialTitle, store, caret = null, o
     }
   }
 
+  latest.current = onKeyDown
+
   return (
     <>
-      {mode === 'new' ? (
-        <input
-          className="title-input"
-          placeholder="Title"
-          aria-label="Title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          onKeyDown={onKeyDown}
-          autoFocus={!initialTitle}
-        />
-      ) : (
-        <h1>{title}</h1>
-      )}
+      <input
+        ref={titleEl}
+        className="title-input"
+        placeholder="Title"
+        aria-label="Title"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+            e.preventDefault()
+            area.current?.focus({ preventScroll: true })
+          } else onKeyDown(e)
+        }}
+        autoFocus={mode === 'new' && !initialTitle}
+      />
       <div className="meta">
         {existing && <time>{fmtDate(existing.updated)}</time>}
         {mode === 'edit' && (

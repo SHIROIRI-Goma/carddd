@@ -135,8 +135,8 @@ label input:focus { outline: 0; border-color: var(--ink); }
 /* 編集: カードページの中で、本文がそのまま入力欄になる（DESIGN.md §9-7） */
 .toolbar {
   display: flex; flex-wrap: wrap; gap: 2px;
-  /* メタ行の下の余白（--sp-4）にパレットを収めて、本文の位置を閲覧時と同じにする */
-  margin-block: calc(2px - var(--sp-4)) 2px;
+  /* 編集中はメタ行との間を --sp-3、入力欄との間を --sp-1（メタ行の下の余白は、この中に収める） */
+  margin-block: calc(var(--sp-3) - var(--sp-4)) var(--sp-1);
 }
 .tool {
   min-inline-size: 2.25rem; block-size: 2.25rem; padding: 0 var(--sp-1);
@@ -156,15 +156,16 @@ label input:focus { outline: 0; border-color: var(--ink); }
 /* 本文の入力欄: 閲覧時と同じ組版。面は文字の外側へ広げ、文字の位置は動かさない */
 .edit-area {
   display: block; box-sizing: border-box; resize: none; overflow: hidden; outline: 0; border: 0;
-  inline-size: calc(100% + 2 * var(--sp-1)); margin-inline: calc(-1 * var(--sp-1));
-  padding: 0 var(--sp-1) var(--sp-1); min-block-size: calc(6 * var(--line));
+  inline-size: calc(100% + 2 * var(--sp-2)); margin-inline: calc(-1 * var(--sp-2));
+  padding: var(--sp-2); min-block-size: calc(6 * var(--line) + 2 * var(--sp-2));
   font: inherit; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink);
   background: var(--surface); border-radius: var(--radius-lg);
   white-space: pre-wrap; overflow-wrap: anywhere; line-break: strict;
 }
 .edit-area:disabled { opacity: .6; }
 .edit-area::placeholder { color: var(--muted); opacity: .6; }
-.prose.editable { cursor: text; }
+.prose.editable, .card-page h1.editable { cursor: text; }
+.card-page .hint, .card-page .notice { margin-block-start: var(--sp-2); }
 .actions { display: flex; gap: var(--sp-1); margin: var(--sp-2) 0 var(--sp-1); flex-wrap: wrap; }
 .button {
   display: inline-flex; align-items: center; min-block-size: 2.5rem; padding: 0 var(--sp-3);
