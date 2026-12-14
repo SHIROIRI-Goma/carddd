@@ -1,0 +1,19 @@
+/*
+ * コード用書体 Soup Code — PlemolJP v3.1.0 のサブセット（DESIGN.md §3）。
+ * ASCII・かな・記号だけを含む。漢字は含まず、--font-code の次の Gen Interface JP に落ちる。
+ * 作り方: scripts/subset-code-font.py   ライセンス: public/OFL-PlemolJP.txt
+ */
+@font-face {
+  font-family: "Soup Code";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("./fonts/soup-code-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Soup Code";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("./fonts/soup-code-700.woff2") format("woff2");
+}

@@ -5,7 +5,7 @@
 
 ## 1. 原則
 
-1. **書体は Gen Interface JP のみ。** 本文・UI・入力欄・コードを含め、サイト内のすべての文字に使う。等幅書体、`system-ui`、他の和文書体へ切り替えない。
+1. **書体は Gen Interface JP を基本とし、例外はコード（インラインコードとコードブロック）だけ。** 本文・UI・入力欄を含め、サイト内のほぼすべての文字に Gen Interface JP を使う。コードだけは等幅の PlemolJP（§3）。`system-ui`、他の和文書体へは切り替えない。**編集中の入力欄は等幅にしない**（閲覧時と文字の位置・折り返しを変えないため。§9-7）。
 2. **文字サイズは調和数列のスケールからだけ選ぶ。** 場当たり的な値（`15px`、`1.05rem` など）を書かない。
 3. **縦のリズムは 4px グリッドと本文1行（28px）、余白は 8px × フィボナッチ数。**
 4. **和文はベタ組み。** 字間（`letter-spacing`）は触らない。見出しの字詰めは Display 版が担う。
@@ -17,14 +17,19 @@
 - 組版 CSS: https://www.tak-dcxi.com/article/typography-css/
 - 音楽・数学・タイポグラフィ（調和数列、縦のリズム、余白スケール）: https://standard.shiftbrain.com/blog/music-math-typography
 - 書体: https://gen.typesetting.jp/ （npm: `gen-interface-jp`、SIL OFL 1.1。`public/OFL-Gen-Interface-JP.txt` を同梱）
+- コード用の書体: PlemolJP（https://github.com/yuru7/PlemolJP 、SIL OFL 1.1。IBM Plex Mono と IBM Plex Sans JP の合成。`public/OFL-PlemolJP.txt` を同梱）
 
 ## 3. 書体
 
 | 用途 | font-family | 太さ |
 |---|---|---|
-| 本文・UI・コード・入力欄 | `"Gen Interface JP"` | 400（通常）、700（太字・強調） |
+| 本文・UI・入力欄 | `"Gen Interface JP"` | 400（通常）、700（太字・強調） |
 | 見出し（h1〜h6、タイトル入力） | `"Gen Interface JP Display"` | 700 |
 | タイルのタイトル（ホームと Backlinks の一覧） | `"Gen Interface JP"` | 400（見出しにせず平らに見せる。区別は色と大きさで付ける） |
+| コード（`code` / `pre` / `kbd` / `samp`） | `"Soup Code"`（PlemolJP v3.1.0 のサブセット）→ `"Gen Interface JP"` | 400、700 |
+
+- **コード書体 `Soup Code`**: PlemolJP の Regular / Bold から、ASCII・ラテン補助・一般句読点・矢印・罫線・かな・CJK 記号・全角形だけを残して軽量化した woff2（`src/design/fonts/`）。**漢字は含めず、Gen Interface JP に落ちる**（全部入りは1ファイル 5MB 超のため）。OFL の予約フォント名（PlemolJP）を守るため、改変版である本ファイルは内部名を `Soup Code` に付け替えてある。作り方は `scripts/subset-code-font.py`。ライセンス全文は `public/OFL-PlemolJP.txt`。
+- コードの大きさは `--fs-small`（n=9）、行送りは `--lh-small`（24px）のまま。等幅のおかげで、英数字は 0.5em（半角）、かなは 1em（全角）の幅にそろう。
 
 - `font-weight` は数値（400 / 700）で管理し、`normal` / `bold` / `bolder` は使わない。読み込んでいない太さを指定しない（合成太字の防止）。太さを足すときは `main.tsx` の読み込みも足す。
 - Display 版は字間が詰まった版で、**見出しの字詰め（記事でいう `palt` 相当）はこれが担う**。見出しに `font-feature-settings: "palt"` は指定しない（このフォントに `palt` / `pkna` / `chws` は無い。実測済み）。
@@ -64,6 +69,7 @@
 | 段落の折り返し | 和文の段落に `text-wrap: pretty` は指定しない（Safari で `balance` と同じ改行になる不具合のため）。 |
 | 揃え | `text-align: justify` は使わない。 |
 | 強調 | 和文の `em` は斜体にせず 700。`strong` も 700 を明示。`var` は斜体のまま。 |
+| コードの書体 | `code, pre, kbd, samp` は `--font-code`。本文中のコードの周りでは、和欧文の自動間隔は通常どおり働く。 |
 | 自動間隔の停止 | `pre` / `textarea` / テキスト入力は `no-autospace`、`pre` / `textarea` は `text-spacing-trim: space-all`。 |
 | 日付・数字 | `time` は `ideograph-alpha`（先に `no-autospace` を書いて非対応環境に備える）、`tabular-nums`。 |
 | 約物のぶら下げ | `.prose` の `p` / `li` に `hanging-punctuation: last allow-end`（Safari のみ、`@supports` 内）と行末の 1ic 余白。 |
@@ -72,7 +78,7 @@
 
 ## 7. 禁止事項
 
-- Gen Interface JP 以外の書体、`monospace`、`system-ui`、`sans-serif` 単独指定。
+- Gen Interface JP と `Soup Code`（コードだけ）以外の書体、`monospace`、`system-ui`、`sans-serif` 単独指定。
 - スケール外の文字サイズ、`:root` の固定 px `font-size`。
 - 和文の `letter-spacing`、和文の斜体、和文の `text-wrap: pretty`、`text-align: justify`、`line-height: 1`。
 - 見出しへの `palt` 指定、`font-weight: normal|bold|bolder`、未読み込みの太さ。
@@ -80,7 +86,7 @@
 
 ## 8. 既知の取捨
 
-- コードブロックも Gen Interface JP（等幅ではない）なので、桁揃えは保証されない。これは「すべてのフォントに Gen Interface JP」という指示に基づく意図的な選択。
+- コードブロックは等幅の `Soup Code`（§3）。ただし漢字は Gen Interface JP に落ちるので、漢字を含む行の桁揃えは保証されない（かな・英数字・記号は揃う）。編集中の入力欄は等幅にしない（§9-7）。
 - 和文本文のカーニングを切っているため、日本語の段落に混ざる英単語は Inter 由来のカーニングが効かない。見出しは `normal`。
 - ここで使う新しい CSS の機能（`text-autospace`、`text-spacing-trim`、`auto-phrase`、`text-box`、`hanging-punctuation`）は対応ブラウザに差がある。非対応でも崩れない書き方にしてあり、検証は Chromium で行った。`text-box-edge: ideographic-ink` は、検証に使った Chromium 158 では未対応だった。
 

@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import './design/tokens.css'
+import './design/fonts.css'
 import './design/typography.css'
 import 'gen-interface-jp/400.css'
 import 'gen-interface-jp/700.css'

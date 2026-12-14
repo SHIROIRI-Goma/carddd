@@ -6,6 +6,7 @@
   /* ---- 書体 ---- */
   --font: "Gen Interface JP", sans-serif;
   --font-display: "Gen Interface JP Display", "Gen Interface JP", sans-serif;
+  --font-code: "Soup Code", "Gen Interface JP", sans-serif; /* コードだけ等幅。漢字は Gen Interface JP */
   --fw-regular: 400;
   --fw-bold: 700;
 

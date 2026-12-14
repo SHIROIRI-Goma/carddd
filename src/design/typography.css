@@ -35,8 +35,8 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* コード類も Gen Interface JP（等幅書体には切り替えない） */
-code, pre, kbd, samp { font-family: var(--font); }
+/* コード類は等幅の Soup Code（PlemolJP のサブセット）。漢字は Gen Interface JP に落ちる */
+code, pre, kbd, samp { font-family: var(--font-code); }
 
 /* 強調: 和文は斜体にせず太字 */
 :lang(ja) :is(em, cite, address, i, dfn) { font-style: unset; }
