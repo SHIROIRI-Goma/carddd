@@ -5,7 +5,7 @@ import { isConfigured, loadSettings, pinFile } from './lib/github'
 import { go, useRoute } from './lib/router'
 import Home from './views/Home'
 import CardView from './views/CardView'
-import Editor from './views/Editor'
+import EditSession from './views/EditSession'
 import SettingsView from './views/SettingsView'
 import ThemeToggle from './views/ThemeToggle'
 import { Back, Close, Dots, Plus, Search } from './views/Icons'
@@ -70,6 +70,7 @@ export default function App() {
   }, [upsert])
 
   const graph = useMemo(() => buildGraph(cards ?? []), [cards])
+  const store: Store = { cards: cards ?? [], upsert, remove }
 
   useEffect(() => {
     document.title =
@@ -132,14 +133,26 @@ export default function App() {
         {cards && (
           <>
             {route.name === 'home' && <Home cards={cards} query={query} />}
-            {route.name === 'card' && <CardView title={route.title} cards={cards} graph={graph} onPin={onPin} />}
-            {(route.name === 'new' || route.name === 'edit') && (
-              <Editor
-                key={`${route.name}:${route.title}`}
-                mode={route.name}
-                initialTitle={route.title}
-                store={{ cards, upsert, remove }}
+            {(route.name === 'card' || route.name === 'edit') && (
+              <CardView
+                key={route.title}
+                title={route.title}
+                store={store}
+                graph={graph}
+                onPin={onPin}
+                startEditing={route.name === 'edit'}
               />
+            )}
+            {route.name === 'new' && (
+              <article className="card-page">
+                <EditSession
+                  key={route.title}
+                  mode="new"
+                  initialTitle={route.title}
+                  store={store}
+                  onClose={() => go('#/')}
+                />
+              </article>
             )}
             {route.name === 'settings' && <SettingsView />}
           </>

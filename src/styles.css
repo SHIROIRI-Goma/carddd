@@ -20,7 +20,8 @@ a { color: inherit; text-decoration: none; }
 .ghost:hover { color: var(--ink); }
 @media (hover: none) { .ghost { opacity: .5; } }
 /* 押された状態（ピン留め中など）は、状態の表示として常にはっきり見せる */
-.ghost[aria-pressed='true'] { opacity: 1; color: var(--ink); }
+.ghost[aria-pressed='true'], .ghost.ghost-on { opacity: 1; color: var(--ink); }
+.ghost:disabled { opacity: .3; cursor: default; }
 
 /* 右上の検索。開いたときだけ入力欄が出る */
 /* 検索中はバー全体が入力欄になる。高さは同じなので、下のタイルが動かない */
@@ -124,26 +125,19 @@ a { color: inherit; text-decoration: none; }
 .notice.error { color: var(--danger); }
 .hint { color: var(--muted); font-size: var(--fs-caption); line-height: var(--lh-caption); }
 label { display: block; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--muted); margin: var(--sp-3) 0; }
-label input, .title-input, .body-input {
+label input {
   display: block; inline-size: 100%; font: inherit; color: var(--ink);
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  margin-block-start: var(--sp-1); padding: var(--sp-1) var(--sp-2); font-size: var(--fs-body); line-height: var(--lh-body);
 }
-label input { margin-block-start: var(--sp-1); padding: var(--sp-1) var(--sp-2); font-size: var(--fs-body); line-height: var(--lh-body); }
-label input:focus, .title-input:focus, .body-input:focus { outline: 0; border-color: var(--ink); }
+label input:focus { outline: 0; border-color: var(--ink); }
 
-/* エディタ: 左に入力、右にプレビュー */
-.editor {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4);
-  max-inline-size: var(--app-w); margin-inline: auto;
+/* 編集: カードページの中で、本文がそのまま入力欄になる（DESIGN.md §9-7） */
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 2px;
+  /* メタ行の下の余白（--sp-4）にパレットを収めて、本文の位置を閲覧時と同じにする */
+  margin-block: calc(2px - var(--sp-4)) 2px;
 }
-.editor .pane { min-inline-size: 0; }
-.editor .body-input { block-size: calc(100svh - 17rem); min-block-size: calc(12 * var(--line)); }
-.editor .preview {
-  block-size: calc(100svh - 11rem); overflow: auto; padding: var(--sp-3);
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-}
-.editor .preview h1 { font-size: var(--fs-title); line-height: var(--lh-title); margin: 0 0 var(--sp-3); }
-.toolbar { display: flex; flex-wrap: wrap; gap: 2px; margin-block-end: var(--sp-1); }
 .tool {
   min-inline-size: 2.25rem; block-size: 2.25rem; padding: 0 var(--sp-1);
   font: inherit; font-size: var(--fs-small); line-height: 1; cursor: pointer;
@@ -151,15 +145,26 @@ label input:focus, .title-input:focus, .body-input:focus { outline: 0; border-co
 }
 .tool:hover { color: var(--ink); border-color: var(--border-strong); }
 .tool.strong { font-weight: var(--fw-bold); }
+/* 新規作成のタイトル: 見出しと同じ書体・大きさ・位置 */
 .title-input {
+  display: block; inline-size: 100%; padding: 0; margin: var(--sp-3) 0 var(--sp-1);
   font-family: var(--font-display); font-weight: var(--fw-bold);
   font-size: var(--fs-title); line-height: var(--lh-title);
-  padding: var(--sp-1) var(--sp-2); margin-block-end: var(--sp-2);
+  color: var(--ink); background: none; border: 0; border-radius: 0; outline: 0;
 }
-.body-input {
-  min-block-size: calc(16 * var(--line)); padding: var(--sp-2); resize: vertical;
-  font-size: var(--fs-body); line-height: var(--lh-body);
+.title-input::placeholder { color: var(--muted); opacity: .5; }
+/* 本文の入力欄: 閲覧時と同じ組版。面は文字の外側へ広げ、文字の位置は動かさない */
+.edit-area {
+  display: block; box-sizing: border-box; resize: none; overflow: hidden; outline: 0; border: 0;
+  inline-size: calc(100% + 2 * var(--sp-1)); margin-inline: calc(-1 * var(--sp-1));
+  padding: 0 var(--sp-1) var(--sp-1); min-block-size: calc(6 * var(--line));
+  font: inherit; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink);
+  background: var(--surface); border-radius: var(--radius-lg);
+  white-space: pre-wrap; overflow-wrap: anywhere; line-break: strict;
 }
+.edit-area:disabled { opacity: .6; }
+.edit-area::placeholder { color: var(--muted); opacity: .6; }
+.prose.editable { cursor: text; }
 .actions { display: flex; gap: var(--sp-1); margin: var(--sp-2) 0 var(--sp-1); flex-wrap: wrap; }
 .button {
   display: inline-flex; align-items: center; min-block-size: 2.5rem; padding: 0 var(--sp-3);
@@ -172,11 +177,6 @@ label input:focus, .title-input:focus, .body-input:focus { outline: 0; border-co
 .button.danger:hover { border-color: var(--danger); }
 .button:disabled { opacity: .5; cursor: default; }
 
-@media (max-width: 52rem) {
-  .editor { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
-  .editor .body-input { block-size: 50svh; }
-  .editor .preview { block-size: auto; overflow: visible; }
-}
 @media (max-width: 36rem) {
   .app { padding-inline: var(--sp-2); padding-block-end: var(--sp-5); }
 }

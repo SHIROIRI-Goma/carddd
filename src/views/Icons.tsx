@@ -25,6 +25,10 @@ export const Link = () => (
   </svg>
 )
 export const Pencil = () => <svg {...base}><path d="M10.5 3 13 5.5 5.5 13H3v-2.5zM9 4.5 11.5 7" /></svg>
+export const Check = () => <svg {...base}><path d="M3 8.5 6.5 12 13 4.5" /></svg>
+export const Trash = () => (
+  <svg {...base}><path d="M2.5 4.5h11M6 4.5V2.5h4v2M4 4.5l.6 9h6.8l.6-9M7 7v4M9 7v4" /></svg>
+)
 export const Close = () => <svg {...base}><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
 export const Pin = ({ filled = false }: { filled?: boolean }) => (
   <svg {...base} strokeLinejoin="round">

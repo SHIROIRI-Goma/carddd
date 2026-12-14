@@ -1,12 +1,24 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import type { Store } from '../App'
+import { caretFromPoint } from '../lib/caret'
 import { fmtDate, type Card, type Graph } from '../lib/cards'
+import { isConfigured, loadSettings } from '../lib/github'
 import { newHref, renderMarkdown } from '../lib/markdown'
+import { go } from '../lib/router'
+import EditSession from './EditSession'
 import { Link, Pencil, Pin, Plus } from './Icons'
 import Tile from './Tile'
 
 export default function CardView({
-  title, cards, graph, onPin,
-}: { title: string; cards: Card[]; graph: Graph; onPin: (card: Card, pinned: boolean) => void }) {
+  title, store, graph, onPin, startEditing = false,
+}: {
+  title: string; store: Store; graph: Graph
+  onPin: (card: Card, pinned: boolean) => void
+  startEditing?: boolean
+}) {
+  const cards = store.cards
+  const [editing, setEditing] = useState(startEditing)
+  const [caret, setCaret] = useState<number | null>(null)
   const byTitle = useMemo(() => new Map(cards.map((c) => [c.title, c])), [cards])
   const card = byTitle.get(title)
   const html = useMemo(
@@ -32,6 +44,27 @@ export default function CardView({
     )
   }
 
+  const beginEdit = (offset: number | null) => {
+    if (!isConfigured(loadSettings())) return go('#/settings')
+    setCaret(offset)
+    setEditing(true)
+  }
+  // 本文のクリックで編集へ。リンク・タグは移動、文字を選択しているときは編集に入らない
+  const onProseClick = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('a')) return
+    const sel = window.getSelection()
+    if (sel && !sel.isCollapsed) return
+    beginEdit(caretFromPoint(e.clientX, e.clientY, card.body))
+  }
+
+  if (editing) {
+    return (
+      <article className="card-page">
+        <EditSession mode="edit" initialTitle={card.title} store={store} caret={caret} onClose={() => setEditing(false)} />
+      </article>
+    )
+  }
+
   return (
     <article className="card-page">
       <h1>{card.title}</h1>
@@ -47,16 +80,11 @@ export default function CardView({
         >
           <Pin filled={!!card.pinned} />
         </button>
-        <a
-          className="ghost ghost-sm"
-          href={`#/edit/${encodeURIComponent(card.title)}`}
-          aria-label="Edit"
-          title="Edit"
-        >
+        <button className="ghost ghost-sm" onClick={() => beginEdit(null)} aria-label="Edit" title="Edit">
           <Pencil />
-        </a>
+        </button>
       </div>
-      <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="prose editable" onClick={onProseClick} dangerouslySetInnerHTML={{ __html: html }} />
       {back.length > 0 && (
         <section className="backlinks">
           <div className="backlinks-mark" role="img" aria-label="Backlinks" title="Backlinks"><Link /></div>
