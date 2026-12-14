@@ -39,7 +39,7 @@ type Props = {
 }
 
 /**
- * カードページの中で、見出し以外をその場で書き換える（DESIGN.md §9-7）。
+ * カードページの中で、見出し以外をその場で書き換える（DESIGN.md §9）。
  * 見出し・メタ行・本文の入力欄までを描く。親は <article className="card-page"> を用意する。
  */
 export default function EditSession({ mode, initialTitle, store, focus = 'body', caret = null, onClose }: Props) {

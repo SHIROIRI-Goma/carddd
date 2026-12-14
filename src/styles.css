@@ -80,7 +80,7 @@ a { color: inherit; text-decoration: none; }
 .meta {
   display: flex; gap: var(--sp-1); align-items: baseline;
   font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--muted);
-  margin-block-end: var(--sp-5); /* 編集時、この間に書式パレットが入る（DESIGN.md §9-7） */
+  margin-block-end: var(--sp-5); /* 編集時、この間に書式パレットが入る（DESIGN.md §9） */
 }
 /* メタ行の小さなアイコン（Edit / Create）。.ghost と同じ薄さ */
 .ghost-sm { inline-size: 2rem; block-size: 2rem; margin-block: -0.5rem; }
@@ -132,7 +132,7 @@ label input {
 }
 label input:focus { outline: 0; border-color: var(--ink); }
 
-/* 編集: カードページの中で、本文がそのまま入力欄になる（DESIGN.md §9-7） */
+/* 編集: カードページの中で、本文がそのまま入力欄になる（DESIGN.md §9） */
 .toolbar {
   display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; /* 1段に保つ（折り返すと本文が下がる） */
   /* 編集中はメタ行との間を --sp-2、入力欄との間を --sp-1。入力欄の上の内側余白 --sp-1 と合わせて、閲覧時の --sp-5 になる */

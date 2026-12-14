@@ -1,5 +1,5 @@
 /*
- * タイポグラフィ基底ルール — DESIGN.md「組版ルール」の実装。
+ * タイポグラフィ基底ルール — DESIGN.md §6 の実装。
  * 和文はベタ組みを基本とし、字間・約物・和欧文の間隔はブラウザの組版機能に任せる。
  */
 
@@ -72,4 +72,4 @@ time {
   }
 }
 
-/* 和文の段落に text-wrap: pretty と text-align: justify は使わない（DESIGN.md 参照） */
+/* 和文の段落に text-wrap: pretty と text-align: justify は使わない（DESIGN.md §6） */
