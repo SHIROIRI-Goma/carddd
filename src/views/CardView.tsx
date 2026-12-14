@@ -7,7 +7,7 @@ import { newHref, renderMarkdown } from '../lib/markdown'
 import { go } from '../lib/router'
 import EditSession from './EditSession'
 import { Link, Pencil, Pin, Plus } from './Icons'
-import Tile from './Tile'
+import TileGrid from './TileGrid'
 
 export default function CardView({
   title, store, graph, onPin, startEditing = false,
@@ -39,7 +39,7 @@ export default function CardView({
         {back.length === 0 ? (
           <p className="notice">Not found.</p>
         ) : (
-          <div className="tiles">{back.map((c) => <Tile key={c.title} card={c} />)}</div>
+          <TileGrid cards={back} />
         )}
       </article>
     )
@@ -99,7 +99,7 @@ export default function CardView({
       {back.length > 0 && (
         <section className="backlinks">
           <div className="backlinks-mark" role="img" aria-label="Backlinks" title="Backlinks"><Link /></div>
-          <div className="tiles">{back.map((c) => <Tile key={c.title} card={c} />)}</div>
+          <TileGrid cards={back} />
         </section>
       )}
     </article>
