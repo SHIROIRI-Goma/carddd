@@ -21,7 +21,7 @@ export default function Home({ cards, query }: { cards: Card[]; query: string })
   return (
     <>
       {pinned.length > 0 && (
-        <div className="tiles">
+        <div className="tiles-row">
           {pinned.map((c) => <Tile key={c.title} card={c} />)}
         </div>
       )}
