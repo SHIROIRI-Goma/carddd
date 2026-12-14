@@ -1,5 +1,5 @@
 export type Theme = 'light' | 'dark'
-const KEY = 'cardnotes.theme'
+const KEY = 'soup.theme'
 
 export function getTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'

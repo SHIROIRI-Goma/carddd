@@ -1,6 +1,9 @@
+import { readMigrated } from './storage'
+
 export type Settings = { owner: string; repo: string; branch: string; token: string }
 
-const KEY = 'cardnotes.settings'
+const KEY = 'soup.settings'
+const OLD_KEY = 'cardnotes.settings'
 
 /** GitHub Pages 上で動いている場合は owner/repo を URL から推測する */
 function detectRepo(): Partial<Settings> {
@@ -12,8 +15,9 @@ function detectRepo(): Partial<Settings> {
 export function loadSettings(): Settings {
   const base: Settings = { owner: '', repo: '', branch: 'main', token: '', ...detectRepo() }
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}')
-    return { ...base, ...saved }
+    const saved = JSON.parse(readMigrated(KEY, OLD_KEY) ?? '{}')
+    // GitHub Pages 上では URL が正。リポジトリ名を変更しても、保存済みの古い名前に引きずられない
+    return { ...base, ...saved, ...detectRepo() }
   } catch {
     return base
   }

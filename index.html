@@ -8,7 +8,12 @@
     <script>
       // 描画前にテーマを決める（ちらつき防止）。保存値が無ければ OS の設定に従う
       try {
-        var t = localStorage.getItem('cardnotes.theme')
+        var t = localStorage.getItem('soup.theme')
+        if (t === null) {
+          // 旧キー（cardnotes.theme）から移す
+          t = localStorage.getItem('cardnotes.theme')
+          if (t !== null) { localStorage.setItem('soup.theme', t); localStorage.removeItem('cardnotes.theme') }
+        }
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         document.documentElement.dataset.theme = t
       } catch (e) {}
