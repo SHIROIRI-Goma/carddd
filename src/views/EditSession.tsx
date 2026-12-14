@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { fmtDate, validateTitle } from '../lib/cards'
+import { extractLinks, fmtDate, renameRefs, validateTitle } from '../lib/cards'
 import { codeFence, linePrefix, rule, wrap, type Change } from '../lib/format'
 import {
   deleteFile, getFile, isConfigured, loadSettings, parseFile, putFile, serializeFile,
@@ -50,6 +50,7 @@ export default function EditSession({ mode, initialTitle, store, focus = 'body',
   const [loading, setLoading] = useState(mode === 'edit')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [progress, setProgress] = useState('')
   const remote = useRef<{ sha?: string; created?: string; pinned?: boolean }>({})
   const base = useRef(mode === 'edit' ? (existing?.body ?? '') : '') // 開いた時点の本文（変更の有無の基準）
   const titleBase = useRef(initialTitle)
@@ -177,7 +178,9 @@ export default function EditSession({ mode, initialTitle, store, focus = 'body',
       const prior = store.cards.find((c) => c.title === initialTitle)
       created = created ?? prior?.created ?? now
       const pinned = remote.current.pinned ?? prior?.pinned ?? false
-      await putFile(settings, t, serializeFile(created, now, body, pinned), sha, `${mode === 'new' ? 'add' : renamed ? 'rename' : 'update'}: ${t}`)
+      // 改名では、このカード自身の本文の中の旧名への参照も新しい名前にする
+      const text = renamed ? renameRefs(body, initialTitle, t) : body
+      await putFile(settings, t, serializeFile(created, now, text, pinned), sha, `${mode === 'new' ? 'add' : renamed ? 'rename' : 'update'}: ${t}`)
       if (renamed) {
         try {
           await deleteFile(settings, initialTitle, remote.current.sha!, `rename: ${initialTitle} -> ${t}`)
@@ -189,13 +192,36 @@ export default function EditSession({ mode, initialTitle, store, focus = 'body',
       }
       base.current = body
       titleBase.current = title
-      store.upsert({ title: t, body: body.replace(/\s+$/, ''), created, updated: now, pinned })
+      store.upsert({ title: t, body: text.replace(/\s+$/, ''), created, updated: now, pinned })
+      // 他のカードの [[旧名]] #旧名 も書き換える。順に1枚ずつ（同じブランチへのコミットが衝突しないように）
+      const failed: string[] = []
+      if (renamed) {
+        const refs = store.cards.filter((c) => c.title !== initialTitle && c.title !== t && extractLinks(c.body).includes(initialTitle))
+        for (const [i, c] of refs.entries()) {
+          setProgress(`Updating links ${i + 1}/${refs.length}…`)
+          try {
+            const f = await getFile(settings, c.title)
+            if (!f) throw new Error('not found')
+            const p = parseFile(f.text)
+            const next = renameRefs(p.body, initialTitle, t)
+            if (next === p.body) continue
+            const cr = p.created ?? c.created
+            // 更新日時は変えない（ホームの並びを動かさないため）
+            await putFile(settings, c.title, serializeFile(cr, p.updated ?? cr, next, p.pinned), f.sha, `link: ${initialTitle} -> ${t} in ${c.title}`)
+            store.upsert({ ...c, body: next.replace(/\s+$/, '') })
+          } catch {
+            failed.push(c.title)
+          }
+        }
+      }
+      if (failed.length) window.alert(`Renamed, but links in these cards could not be updated:\n${failed.join('\n')}`)
       if (mode === 'new' || renamed) go(`#/c/${encodeURIComponent(t)}`)
       else onClose()
     } catch (e) {
       setErr((e as Error).message)
     } finally {
       setBusy(false)
+      setProgress('')
     }
   }
 
@@ -319,7 +345,7 @@ export default function EditSession({ mode, initialTitle, store, focus = 'body',
         onKeyDown={onKeyDown}
         autoFocus={mode === 'new' && !!initialTitle}
       />
-      {busy && <p className="hint">Saving…</p>}
+      {busy && <p className="hint">{progress || 'Saving…'}</p>}
       {err && <p className="notice error">{err}</p>}
     </>
   )

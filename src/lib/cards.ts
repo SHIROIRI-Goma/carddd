@@ -37,6 +37,39 @@ export function extractLinks(body: string): string[] {
   return [...out]
 }
 
+/**
+ * 本文の中の、カード名 `from` への参照（[[from]] [[from|表示名]] #from #from#）を `to` に書き換える。
+ * コードブロックとインラインコードの中は触らない。`to` がタグに使えない文字を含むなら、#タグは [[to]] にする。
+ */
+export function renameRefs(body: string, from: string, to: string): string {
+  const f = from.normalize('NFC')
+  const tagSafe = new RegExp(`^${TAG_CHARS}+$`, 'u').test(to)
+  const asTag = (enclosed: boolean) => (tagSafe ? (enclosed ? `#${to}#` : `#${to}`) : `[[${to}]]`)
+  const fix = (text: string) => {
+    let out = text.replace(/\[\[([^\]\n]+)\]\]/g, (all, inner: string) => {
+      const i = inner.indexOf('|')
+      const name = i < 0 ? inner : inner.slice(0, i)
+      if (name.trim().normalize('NFC') !== f) return all
+      return `[[${to}${i < 0 ? '' : inner.slice(i)}]]`
+    })
+    // 囲み形式 #タグ# を先に退避して、残りの #タグ と混ざらないようにする
+    const kept: string[] = []
+    out = out.replace(new RegExp(TAG_ENCLOSED, 'gu'), (all, t: string) => {
+      kept.push(t.normalize('NFC') === f ? asTag(true) : all)
+      return `\uE000${kept.length - 1}\uE001`
+    })
+    out = out.replace(new RegExp(`${TAG_BEFORE}#(${TAG_CHARS}+)`, 'gmu'), (all, pre: string, t: string) =>
+      t.normalize('NFC') === f ? pre + asTag(false) : all,
+    )
+    return out.replace(/\uE000(\d+)\uE001/g, (_, i: string) => kept[Number(i)])
+  }
+  // 奇数番目がコード（フェンスとインライン）
+  return body
+    .split(/(```[\s\S]*?```|`[^`\n]*`)/)
+    .map((seg, i) => (i % 2 ? seg : fix(seg)))
+    .join('')
+}
+
 export type Graph = {
   /** カード名 → そのカードを参照しているカード。まだ存在しないカード名（タグなど）も含む */
   backlinks: Map<string, string[]>
